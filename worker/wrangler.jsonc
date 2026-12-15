@@ -1,0 +1,26 @@
+{
+  // UA: Конфігурація Worker входу через Steam. Розгортає Cloudflare Workers Builds із цього репозиторію (тека worker/).
+  //     Секретів тут немає: ключ Steam Web API (STEAM_API_KEY) задається лише в налаштуваннях Worker у Cloudflare.
+  // EN: Configuration of the Steam sign-in Worker. Cloudflare Workers Builds deploys it from this repository (worker/ folder).
+  //     There are no secrets here: the Steam Web API key (STEAM_API_KEY) is set only in the Worker settings in Cloudflare.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "emp-ua-games-check-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-03",
+  // UA: Лише маршрут на власному домені; адреси workers.dev і preview вимкнено.
+  // EN: Only the route on the site's own domain; workers.dev and preview URLs are disabled.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "games.emp-ua.com/api/*", "zone_name": "emp-ua.com" }],
+  "vars": {
+    "SITE_ORIGIN": "https://games.emp-ua.com",
+    // UA: Добова межа входів на весь сайт. / EN: The site-wide daily sign-in cap.
+    "DAILY_LIMIT": "20000"
+  },
+  // UA: Стан сайту (добова межа входів і лічильник перевірок) — src/state.ts.
+  // EN: The site state (the daily sign-in cap and the checks counter) — src/state.ts.
+  "durable_objects": {
+    "bindings": [{ "name": "SITE_STATE", "class_name": "SiteState" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SiteState"] }]
+}

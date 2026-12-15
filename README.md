@@ -12,17 +12,17 @@
 
 ## Про проєкт / About
 
-**UA:** Логіка зіставлення й інтерфейс сторінки перевірки на [games.emp-ua.com/check/](https://games.emp-ua.com/check/). Гравець вставляє список ігор або вибирає збережену сторінку своєї бібліотеки чи списку бажаного Steam, а сторінка показує, які з цих ігор мають у базі підтверджені чи ймовірні зв'язки з країною-агресором. Мета — допомогти свідомо обмежити гроші, що йдуть компаніям зі зв'язками з країною-агресором, і відфільтрувати такий вміст. Звірка йде **лише з базою сайту** і службовим каталогом автора (ширша перевірка за розробником і видавцем, див. нижче): інші ігри не скануються й не оцінюються, а сторінка прямо показує, скільки ігор у базі й у каталозі. Рівень зв'язків — та сама мітка, що й у таблиці бази: вона підсумовує дані про саму гру, її розробника й видавця.
+**UA:** Логіка зіставлення й інтерфейс сторінки перевірки на [games.emp-ua.com/check/](https://games.emp-ua.com/check/). Гравець входить через Steam, вставляє список ігор або вибирає збережену сторінку своєї бібліотеки чи списку бажаного Steam, а сторінка показує, які з цих ігор мають у базі підтверджені чи ймовірні зв'язки з країною-агресором. Мета — допомогти свідомо обмежити гроші, що йдуть компаніям зі зв'язками з країною-агресором, і відфільтрувати такий вміст. Звірка йде **лише з базою сайту** і службовим каталогом автора (ширша перевірка за розробником і видавцем, див. нижче): інші ігри не скануються й не оцінюються, а сторінка прямо показує, скільки ігор у базі й у каталозі. Рівень зв'язків — та сама мітка, що й у таблиці бази: вона підсумовує дані про саму гру, її розробника й видавця.
 
-**EN:** The matching logic and the interface of the check page at [games.emp-ua.com/en/check/](https://games.emp-ua.com/en/check/). A player pastes a game list or picks a saved page of their Steam library or wishlist, and the page shows which of these games have confirmed or probable ties to the aggressor state in the database. The aim is to help knowingly limit the money that goes to companies with ties to the aggressor state, and to filter such content. Matching covers **the site database only**, plus the author's service catalogue (the wider check by developer and publisher, see below): other games are neither scanned nor assessed, and the page states plainly how many games the database and the catalogue hold. The ties level is the same mark as in the database table: it sums up the data on the game itself, its developer and its publisher.
+**EN:** The matching logic and the interface of the check page at [games.emp-ua.com/en/check/](https://games.emp-ua.com/en/check/). A player signs in through Steam, pastes a game list or picks a saved page of their Steam library or wishlist, and the page shows which of these games have confirmed or probable ties to the aggressor state in the database. The aim is to help knowingly limit the money that goes to companies with ties to the aggressor state, and to filter such content. Matching covers **the site database only**, plus the author's service catalogue (the wider check by developer and publisher, see below): other games are neither scanned nor assessed, and the page states plainly how many games the database and the catalogue hold. The ties level is the same mark as in the database table: it sums up the data on the game itself, its developer and its publisher.
 
 ---
 
 ## 🧭 Steam і Valve / Steam and Valve
 
-**UA:** Інструмент — не реклама Steam. Steam тут — лише джерело списку ігор, і це не вибір автора, а реальність ринку: Steam має майже монопольне становище серед крамниць ігор для ПК (проти Valve подано кілька антимонопольних позовів, зокрема в США та Великій Британії), тож саме там бібліотеки більшості гравців. Сама Valve у базі має **підтверджені зв'язки** з країною-агресором: Steam і далі працює там, ігри Valve там продаються, а компанія бере участь у заходах там. Підстави й джерела — у поясненні до [ігор Valve у таблиці бази](https://games.emp-ua.com/?dev=Valve). Сторінка перевірки — сторінка аналізу, тож посилань на Steam у ній немає.
+**UA:** Інструмент — не реклама Steam. Steam тут — лише джерело списку ігор, і це не вибір автора, а реальність ринку: Steam має майже монопольне становище серед крамниць ігор для ПК (проти Valve подано кілька антимонопольних позовів, зокрема в США та Великій Британії), тож саме там бібліотеки більшості гравців. Сама Valve у базі має **підтверджені зв'язки** з країною-агресором: Steam і далі працює там, ігри Valve там продаються, а компанія бере участь у заходах там. Підстави й джерела — у поясненні до [ігор Valve у таблиці бази](https://games.emp-ua.com/?dev=Valve). Сторінка перевірки — сторінка аналізу, тож посилань на крамницю Steam у ній немає; єдиний елемент Steam — офіційна кнопка входу, у вигляді, якого для входу вимагає сам Steam.
 
-**EN:** The tool is not a promotion of Steam. Steam serves here only as the source of the game list: it is not the author's choice but the reality of the market, since Steam holds a near-monopoly position among PC game stores (several antitrust lawsuits have been filed against Valve, including in the US and the UK), and that is where most players' libraries are. Valve itself has **confirmed ties** to the aggressor state in the database: Steam keeps operating there, Valve's games are sold there, and the company takes part in events there. The basis and sources are in the explanation for [Valve's games in the database table](https://games.emp-ua.com/en/?dev=Valve). The check page is an analysis page, so it has no links to Steam.
+**EN:** The tool is not a promotion of Steam. Steam serves here only as the source of the game list: it is not the author's choice but the reality of the market, since Steam holds a near-monopoly position among PC game stores (several antitrust lawsuits have been filed against Valve, including in the US and the UK), and that is where most players' libraries are. Valve itself has **confirmed ties** to the aggressor state in the database: Steam keeps operating there, Valve's games are sold there, and the company takes part in events there. The basis and sources are in the explanation for [Valve's games in the database table](https://games.emp-ua.com/en/?dev=Valve). The check page is an analysis page, so it has no links to the Steam store; the only Steam element is the official sign-in button, the form Steam itself requires for signing in.
 
 ---
 
@@ -32,6 +32,8 @@
 
 - **Вставка списку** — по одній грі в рядку: Steam App ID, посилання з `/app/<id>` або назва гри; App ID і посилання можна також писати в один рядок через кому, крапку з комою чи пробіл (рядок із назвою не ділиться: назви самі містять коми й пробіли). До 20 000 ігор; порожні рядки пропускаються, повтори зводяться в один запис, рядки, що не можуть бути грою, рахуються окремо.
 - **Файл зі Steam** — збережена сторінка власної бібліотеки (`steamcommunity.com/my/games/?tab=all`) чи списку бажаного (Ctrl+S → «Веб-сторінка, лише HTML»), до 50 МБ. Власник, увійшовши у свій акаунт Steam у браузері, бачить свої списки й за прихованого профілю (без входу прихований профіль їх не показує). З даних сторінки (`valve-ssr-data` → `renderContext.queryData` → запит `OwnedGames` для бібліотеки чи `WishlistSortedFiltered` для бажаного) беруться лише App ID і назви ігор; решта не читається. Сторінка бібліотеки містить назви й App ID усіх ігор, а сторінка бажаного — App ID усіх ігор і назви лише перших показаних (решту назв Steam довантажує під час гортання); звірка йде за App ID, тож на результат це не впливає, а ігри поза базою з бажаного показуються здебільшого лише за App ID. Списки з тисяч ігор розбираються за частки секунди.
+- **Вхід через Steam** — бібліотека акаунта без збереження файлу. Steam підтверджує лише номер профілю (SteamID) за протоколом OpenID, пароль вводиться на сайті Steam; Worker сайту (тека `worker/`) перевіряє відповідь Steam (`check_authentication`) і одним викликом Steam Web API (`IPlayerService/GetOwnedGames`) отримує App ID і назви ігор. Steam віддає список лише за відкритих «Подробиць ігор» профілю; список бажаного так не отримати — для нього лишається файл. Для прихованого профілю, скасованого входу, недоступного Steam чи вичерпаної добової межі — окремі повідомлення з порадою скористатися файлом чи вставкою.
+- **Лічильник перевірок** — один тихий рядок «Перевірок виконано: N»; після кожної перевірки сторінка надсилає лише позначку «перевірку виконано», без списку, App ID чи SteamID.
 - **Окремі повідомлення про помилки файлу** — файл, збережений як «Веб-сторінка повністю» (без даних), пошкоджені дані, інша сторінка чи змінений формат сторінки Steam, порожній список; жодна з них не дає мовчки порожнього результату.
 - **Зіставлення** — спершу точний збіг за App ID, далі за нормалізованою назвою (українська й англійська назви з бази; регістр, ™®©, апострофи всіх видів, пунктуація й невидимі символи не враховуються). Нечіткого пошуку немає. Гра з файлу, App ID якої в базі немає, за назвою зіставляється лише з іграми бази без App ID (ігри на інших платформах), тож різні ігри з однаковою назвою (оригінал і рімейк) не плутаються.
 - **Категорії результату** — підтверджені зв'язки, ймовірні зв'язки, збір даних триває, зв'язків не виявлено, немає в базі. «Не виявлено» не показується, поки збір даних про гру триває; виявлені зв'язки з позначкою «збір даних триває» не зникають. Збіг за назвою позначається окремо.
@@ -43,6 +45,8 @@
 
 - **List paste** — one game per line: a Steam App ID, a link containing `/app/<id>`, or a game title; App IDs and links may also share a line, separated by commas, semicolons or spaces (a line with a title is never split: titles contain commas and spaces themselves). Up to 20,000 games; empty lines are skipped, repeats collapse into one entry, and lines that cannot be a game are counted separately.
 - **A file from Steam** — a saved page of the account's own library (`steamcommunity.com/my/games/?tab=all`) or wishlist (Ctrl+S → “Webpage, HTML only”), up to 50 MB. The owner, signed in to their Steam account in the browser, sees their lists even with a private profile (without signing in, a private profile does not show them). Only the App IDs and game titles are taken from the page data (`valve-ssr-data` → `renderContext.queryData` → the `OwnedGames` query for the library or `WishlistSortedFiltered` for the wishlist); nothing else is read. The library page holds the titles and App IDs of all games, while the wishlist page holds the App IDs of all games but the titles of only the first ones shown (Steam loads the other titles while scrolling); matching goes by App ID, so the result is not affected, and wishlist games outside the database are mostly shown by App ID only. Lists of thousands of games are parsed in a fraction of a second.
+- **Sign-in through Steam** — the account library without saving a file. Steam confirms only the profile number (SteamID) over OpenID, and the password is entered on Steam's site; the site's Worker (the `worker/` folder) verifies Steam's answer (`check_authentication`) and gets the App IDs and game titles with one Steam Web API call (`IPlayerService/GetOwnedGames`). Steam returns the list only when the profile's “Game details” are public; the wishlist is not available this way — the file stays the way to check it. A private profile, a cancelled sign-in, an unavailable Steam or a reached daily cap each get their own message suggesting the file or paste option.
+- **Checks counter** — one quiet line “Checks performed: N”; after every check the page sends only a “check performed” mark, with no list, App IDs or SteamID.
 - **Dedicated file error messages** — a file saved as “Webpage, Complete” (no data), damaged data, another page or a changed Steam page format, an empty list; none of them silently yields an empty result.
 - **Matching** — first an exact App ID match, then a normalised title match (the database's Ukrainian and English titles; case, ™®©, apostrophes of every kind, punctuation and invisible characters are ignored). There is no fuzzy matching. A game from the file whose App ID is not in the database is matched by title only to database games without an App ID (games on other platforms), so different games sharing a title (an original and a remake) are never mixed up.
 - **Result categories** — confirmed ties, probable ties, data collection in progress, no ties found, not in the database. “No ties found” is never shown while data collection on a game continues; ties already found stay in place with a “data collection in progress” tag. A title match is marked separately.
@@ -52,9 +56,9 @@
 
 ### Вимоги / Requirements
 
-**UA:** Node.js 22.18 або новіший; залежностей немає. Тести (`npm test`) працюють на синтетичному зразку, який генерує сам код тестів (вигадані ігри, App ID і SteamID).
+**UA:** Node.js 22.18 або новіший; залежностей немає. Worker (`worker/`) розгортає Cloudflare Workers Builds із цього репозиторію; його налаштування — у `worker/wrangler.jsonc`, а єдиний секрет (ключ Steam Web API) задається лише в налаштуваннях Worker у Cloudflare. Тести (`npm test`) працюють на синтетичному зразку, який генерує сам код тестів (вигадані ігри, App ID і SteamID).
 
-**EN:** Node.js 22.18 or newer; no dependencies. The tests (`npm test`) run on a synthetic sample generated by the test code itself (invented games, App IDs and SteamID).
+**EN:** Node.js 22.18 or newer; no dependencies. The Worker (`worker/`) is deployed by Cloudflare Workers Builds from this repository; its settings are in `worker/wrangler.jsonc`, and its only secret (the Steam Web API key) is set only in the Worker settings in Cloudflare. The tests (`npm test`) run on a synthetic sample generated by the test code itself (invented games, App IDs and SteamID).
 
 ---
 
@@ -62,18 +66,22 @@
 
 **UA:**
 - Список і файл обробляються лише в браузері гравця й нікуди не надсилаються; нічого не зберігається (ні localStorage, ні cookies).
-- Мережеві запити — лише завантаження індексу бази й (коли у списку є ігри поза базою) службового каталогу: обидва — статичні файли того самого сайту, без жодних даних гравця в запиті; політика безпеки сторінки (`connect-src 'self'`) інших запитів не дозволяє.
+- Вхід через Steam: Worker не зберігає ні SteamID, ні список ігор, не ставить cookies і не пише їх у журнали; кешу відповідей немає. Список повертається проміжною сторінкою в `sessionStorage` вкладки, і сторінка перевірки відразу його звідти видаляє; далі звірка йде в браузері, як для файлу.
+- Ключ Steam Web API витрачається лише після входу, підтвердженого самим Steam (відповідь OpenID одноразова), тож кожен виклик вимагає справжнього входу в Steam; добова межа на весь сайт — 20 000 викликів; частоту запитів до `/api/` обмежує правило WAF.
+- Мережеві запити — лише завантаження індексу бази й (коли у списку є ігри поза базою) службового каталогу (статичні файли того самого сайту) та лічильник перевірок `/api/checks` (читання числа й порожня позначка після перевірки); жодних даних гравця в них немає. Політика безпеки сторінки (`connect-src 'self'`) інших запитів не дозволяє.
 - Будь-який текст — ввід, назви з файлу, дані індексу — виводиться лише як текст (`textContent`), ніколи як HTML.
 - Індекс і каталог перевіряються перед використанням: невідома версія формату відхиляється, неправильні записи відкидаються.
-- Переконатися в цьому можна самому: в інструментах розробника браузера (F12) на вкладці «Мережа» під час перевірки видно лише завантаження `check-index.json` і, коли у списку є ігри поза базою, `check-catalog.json` — без жодних даних гравця; код, який виконує сторінка, — на вкладці «Джерела». Сторінка перевірки пояснює це в блоці «Як переконатися, що список не покидає браузер».
+- Переконатися в цьому можна самому: в інструментах розробника браузера (F12) на вкладці «Мережа» під час перевірки видно лише завантаження `check-index.json`, `check-catalog.json` (коли у списку є ігри поза базою) і запити `/api/checks` — без жодних даних гравця; код, який виконує сторінка, — на вкладці «Джерела», а код Worker — у теці `worker/`. Сторінка перевірки пояснює це в блоці «Як переконатися, що список не покидає браузер».
 - У репозиторії немає ні індексу бази, ні каталогу, ні жодних даних гравців — лише код і логіка в md.
 
 **EN:**
 - The list and the file are processed in the player's browser only and sent nowhere; nothing is stored (no localStorage, no cookies).
-- The only network requests load the database index and (when the list holds games outside the database) the service catalogue: both are static files on the same site, and no player data are sent; the page's security policy (`connect-src 'self'`) allows no other requests.
+- Sign-in through Steam: the Worker stores neither the SteamID nor the game list, sets no cookies and never logs them; there is no response cache. The list comes back through an intermediate page into the tab's `sessionStorage`, and the check page deletes it from there at once; matching then runs in the browser, as for a file.
+- The Steam Web API key is spent only after a sign-in confirmed by Steam itself (an OpenID answer is single-use), so every call requires a real Steam sign-in; the site-wide daily cap is 20,000 calls; a WAF rule limits the request rate to `/api/`.
+- The only network requests load the database index and (when the list holds games outside the database) the service catalogue (static files on the same site), plus the checks counter `/api/checks` (reading the number and an empty mark after a check); none of them carries player data. The page's security policy (`connect-src 'self'`) allows no other requests.
 - All text — input, titles from the file, index data — is rendered as text only (`textContent`), never as HTML.
 - The index and the catalogue are validated before use: an unknown format version is refused, malformed entries are rejected.
-- Anyone can verify this: in the browser developer tools (F12), the “Network” tab shows during a check only the download of `check-index.json` and, when the list holds games outside the database, `check-catalog.json` — with no player data; the code the page runs is on the “Sources” tab. The check page explains this in the “How to make sure your list never leaves the browser” block.
+- Anyone can verify this: in the browser developer tools (F12), the “Network” tab shows during a check only the downloads of `check-index.json`, `check-catalog.json` (when the list holds games outside the database) and the `/api/checks` requests — with no player data; the code the page runs is on the “Sources” tab, and the Worker code is in the `worker/` folder. The check page explains this in the “How to make sure your list never leaves the browser” block.
 - The repository holds neither the database index, nor the catalogue, nor any player data — only code and logic in md.
 
 ---
@@ -92,9 +100,19 @@ emp-ua-games-check/
 │   ├── gameIndex.ts        # Перевірка й читання індексу бази
 │   ├── match.ts            # Зіставлення й категорії
 │   ├── catalog.ts          # Службовий каталог: перевірка, читання й зіставлення (ширша перевірка)
+│   ├── steamHandoff.ts     # Передача списку після входу через Steam (спільний формат Worker і сторінки)
 │   ├── ui.ts               # Інтерфейс інструмента (mountCheck)
 │   ├── strings.ts          # Рядки інтерфейсу двома мовами
 │   └── index.ts            # Публічний інтерфейс пакета
+├── worker/                 # Worker входу через Steam і лічильника (games.emp-ua.com/api/*)
+│   ├── src/
+│   │   ├── index.ts        # Адреси /api/steam/* і /api/checks
+│   │   ├── openid.ts       # Вхід через Steam (OpenID 2.0) і перевірка відповіді
+│   │   ├── steam.ts        # Список ігор через Steam Web API
+│   │   ├── handoff.ts      # Проміжна сторінка після входу
+│   │   └── state.ts        # Добова межа входів і лічильник перевірок (Durable Object)
+│   └── wrangler.jsonc      # Налаштування Worker (без секретів)
+├── .github/workflows/      # Тести й реліз за тегом
 ├── test/                   # Тести й генератор синтетичного зразка
 ├── PLAN.md                 # Логіка й рішення проєкту
 ├── CHANGELOG.md            # Історія версій
@@ -113,9 +131,19 @@ emp-ua-games-check/
 │   ├── gameIndex.ts        # Database index validation and reading
 │   ├── match.ts            # Matching and categories
 │   ├── catalog.ts          # The service catalogue: validation, reading and matching (the wider check)
+│   ├── steamHandoff.ts     # The list handoff after a Steam sign-in (a format shared by the Worker and the page)
 │   ├── ui.ts               # The tool interface (mountCheck)
 │   ├── strings.ts          # Interface strings in two languages
 │   └── index.ts            # The package's public interface
+├── worker/                 # The Steam sign-in and counter Worker (games.emp-ua.com/api/*)
+│   ├── src/
+│   │   ├── index.ts        # The /api/steam/* and /api/checks addresses
+│   │   ├── openid.ts       # Steam sign-in (OpenID 2.0) and answer verification
+│   │   ├── steam.ts        # The game list through the Steam Web API
+│   │   ├── handoff.ts      # The intermediate page after the sign-in
+│   │   └── state.ts        # The daily sign-in cap and the checks counter (Durable Object)
+│   └── wrangler.jsonc      # Worker settings (no secrets)
+├── .github/workflows/      # Tests and the release by tag
 ├── test/                   # Tests and the synthetic sample generator
 ├── PLAN.md                 # The project's logic and decisions
 ├── CHANGELOG.md            # Version history
@@ -135,6 +163,9 @@ mountCheck(document.getElementById('check-tool')!, {
   tableUrl: '/',
   // Необов'язково: ширша перевірка / Optional: the wider check
   catalog: { url: '/check-catalog.json', count: 1120, updated: '2026-12-15' },
+  // Необов'язково: вхід через Steam і лічильник / Optional: the Steam sign-in and the counter
+  steam: { loginUrl: '/api/steam/login?lang=uk', buttonImage: '/steam-sign-in.png' },
+  counter: { url: '/api/checks' },
 });
 ```
 

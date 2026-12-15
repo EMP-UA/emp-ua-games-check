@@ -6,6 +6,10 @@
  *       службового каталогу з адреси `catalog.url` (обидва — статичні файли того самого сайту; жодних даних користувача
  *       в запитах немає);
  *     - список користувача й файл обробляються лише в пам'яті сторінки й нікуди не надсилаються;
+ *     - вхід через Steam (параметр `steam`) — звичайний перехід за посиланням на Worker сайту; після входу список
+ *       бібліотеки приходить через `sessionStorage` вкладки (steamHandoff.ts) і відразу звідти видаляється;
+ *     - лічильник (параметр `counter`): сторінка читає кількість виконаних перевірок, а після кожної перевірки надсилає
+ *       порожній запит POST — лише позначку «перевірку виконано», без списку, App ID чи SteamID;
  *     - нічого не зберігається (ні localStorage, ні cookies);
  *     - будь-який текст (ввід, назви з файлу, дані індексу) виводиться лише через `textContent`, ніколи як HTML;
  *     - зовнішніх посилань у результаті немає: назва гри веде лише на її картку в таблиці бази, а компанія з
@@ -17,6 +21,10 @@
  *       database, the service catalogue from `catalog.url` (both are static files on the same site; the requests carry
  *       no user data);
  *     - the user's list and file are processed in page memory only and sent nowhere;
+ *     - the Steam sign-in (the `steam` option) is a plain link navigation to the site's Worker; after the sign-in the
+ *       library list arrives through the tab's `sessionStorage` (steamHandoff.ts) and is deleted from there at once;
+ *     - the counter (the `counter` option): the page reads the number of checks performed and after every check sends an
+ *       empty POST request — only a “check performed” mark, with no list, App IDs or SteamID;
  *     - nothing is stored (no localStorage, no cookies);
  *     - all text (input, titles from the file, index data) is rendered through `textContent` only, never as HTML;
  *     - the result holds no external links: a game title leads only to its card in the database table, and a company
@@ -31,6 +39,7 @@ import { LIBRARY_FILE_SIZE_LIMIT, parseLibraryHtml } from './library.ts';
 import { CATEGORIES, createMatcher } from './match.ts';
 import type { Category, MatchedGame, MatchResult, Matcher } from './match.ts';
 import { parsePaste, PASTE_LINE_LIMIT } from './paste.ts';
+import { takeSteamHandoff } from './steamHandoff.ts';
 import { checkStrings } from './strings.ts';
 import type { CheckStrings, Lang } from './strings.ts';
 
@@ -50,6 +59,22 @@ export interface CheckOptions {
    *     the number of games and the catalogue date (YYYY-MM-DD) — for the line above the form. Without it there is no wider check.
    */
   catalog?: { url: string; count: number; updated: string };
+  /**
+   * UA: Вхід через Steam (Worker сайту, див. worker/): `loginUrl` — адреса входу з мовою (напр. `/api/steam/login?lang=uk`),
+   *     `buttonImage` — офіційне зображення кнопки «Sign in through Steam» на тому самому сайті (без нього — текстова
+   *     кнопка). Без цього параметра входу через Steam немає.
+   * EN: Sign-in through Steam (the site's Worker, see worker/): `loginUrl` is the sign-in address with the language
+   *     (e.g. `/api/steam/login?lang=en`), `buttonImage` is the official “Sign in through Steam” button image on the same
+   *     site (without it, a text button). Without this option there is no Steam sign-in.
+   */
+  steam?: { loginUrl: string; buttonImage?: string };
+  /**
+   * UA: Лічильник виконаних перевірок: адреса на тому самому сайті (напр. `/api/checks`). `GET` повертає `{ "checks": N }`,
+   *     порожній `POST` додає одну перевірку. Без цього параметра лічильника немає.
+   * EN: The checks-performed counter: its address on the same site (e.g. `/api/checks`). `GET` returns `{ "checks": N }`,
+   *     an empty `POST` adds one check. Without this option there is no counter.
+   */
+  counter?: { url: string };
   /**
    * UA: Викликається після кожного виведення результату й після згортання чи розгортання його блоку — напр., щоб
    *     сторінка перерахувала свою навігацію. Рядки результату мають клас `egc-row` і атрибут `data-sort` (назва,
@@ -138,7 +163,42 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
   const status = el('p', { className: 'egc-status', attrs: { role: 'status', 'aria-live': 'polite' } });
   const results = el('div', { className: 'egc-results' });
 
-  root.replaceChildren(indexInfo, el('div', { className: 'egc-inputs' }, pastePanel, filePanel), status, results);
+  let steamPanel: HTMLElement | null = null;
+  if (options.steam) {
+    const image = options.steam.buttonImage;
+    const login = el(
+      'a',
+      { className: image ? 'egc-steam-login' : 'egc-button egc-primary egc-steam-login', attrs: { href: options.steam.loginUrl } },
+      image ? el('img', { attrs: { src: image, alt: T.steamButton } }) : T.steamButton,
+    );
+    steamPanel = el(
+      'section',
+      { className: 'egc-panel egc-panel-steam' },
+      el('h2', { className: 'egc-panel-title' }, T.steamHeading),
+      el('p', { className: 'egc-hint' }, T.steamNote),
+      el('div', { className: 'egc-actions' }, login),
+    );
+  }
+
+  // UA: Список після входу через Steam забирається відразу, ще до завантаження бази. / EN: The list after a Steam sign-in is taken at once, before the database loads.
+  const steamHandoff = options.steam ? takeSteamHandoff() : undefined;
+
+  const counterLine = el('p', { className: 'egc-counter' });
+  counterLine.hidden = true;
+  let checksDone: number | undefined;
+  function showChecks(n: number): void {
+    checksDone = n;
+    counterLine.textContent = T.checksDone(num(n));
+    counterLine.hidden = false;
+  }
+
+  root.replaceChildren(
+    indexInfo,
+    el('div', { className: 'egc-inputs' }, steamPanel, pastePanel, filePanel),
+    status,
+    results,
+    counterLine,
+  );
 
   function setBusy(value: boolean): void {
     busy = value;
@@ -383,6 +443,17 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
       wider = loaded ? loaded.match(result.notFound) : null;
     }
     render(result, items.length, extraNotes, wider);
+    markCheckDone();
+  }
+
+  /** UA: Позначка «перевірку виконано»: порожній запит, помилки не впливають на результат. / EN: The “check performed” mark: an empty request; errors never affect the result. */
+  function markCheckDone(): void {
+    if (!options.counter) return;
+    fetch(options.counter.url, { method: 'POST', credentials: 'omit', keepalive: true })
+      .then(response => {
+        if (response.ok && checksDone !== undefined) showChecks(checksDone + 1);
+      })
+      .catch(() => undefined);
   }
 
   // --- UA: Дії користувача. / EN: User actions. ---
@@ -454,6 +525,17 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
     setBusy(false);
   });
 
+  // --- UA: Лічильник перевірок. / EN: The checks counter. ---
+  if (options.counter) {
+    fetch(options.counter.url, { credentials: 'omit' })
+      .then(response => (response.ok ? (response.json() as Promise<unknown>) : undefined))
+      .then(data => {
+        const n = (data as { checks?: unknown } | undefined)?.checks;
+        if (typeof n === 'number' && Number.isSafeInteger(n) && n >= 0) showChecks(n);
+      })
+      .catch(() => undefined);
+  }
+
   // --- UA: Завантаження індексу бази. / EN: Loading the database index. ---
   setBusy(false);
   fetch(options.indexUrl, { credentials: 'omit', cache: 'no-cache' })
@@ -469,9 +551,24 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
         ? T.indexReadyCatalog(num(index.games.length), date, num(options.catalog.count))
         : T.indexReady(num(index.games.length), date);
       setBusy(false);
+      if (steamHandoff) void checkSteamHandoff(matcher, steamHandoff);
     })
     .catch(() => {
       indexInfo.textContent = T.indexFailed;
       indexInfo.classList.add('egc-error');
     });
+
+  /** UA: Перевірка списку, отриманого після входу через Steam. / EN: Checking the list received after a Steam sign-in. */
+  async function checkSteamHandoff(active: Matcher, handoff: NonNullable<typeof steamHandoff>): Promise<void> {
+    if (!handoff.ok) {
+      showStatus(T.steamErrors[handoff.error], true);
+      return;
+    }
+    setBusy(true);
+    showStatus(T.checking);
+    await nextFrame();
+    await check(active, handoff.items, [T.steamSource]);
+    showStatus('');
+    setBusy(false);
+  }
 }

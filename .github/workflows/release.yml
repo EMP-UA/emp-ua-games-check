@@ -1,0 +1,54 @@
+# UA: Тести на кожен пуш і pull request; реліз GitHub за тегом vX.Y.Z — з розділом цієї версії з CHANGELOG.md.
+#     Реліз створюється лише тоді, коли тести пройшли, а в CHANGELOG.md є розділ «## [X.Y.Z]» цієї версії.
+# EN: Tests on every push and pull request; a GitHub release for a vX.Y.Z tag — with this version's section of CHANGELOG.md.
+#     The release is created only when the tests pass and CHANGELOG.md holds a "## [X.Y.Z]" section for this version.
+name: Tests and release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.18'
+      - run: npm test
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      # UA: Текст релізу — розділ версії з CHANGELOG.md (від її заголовка до наступного «## [»).
+      # EN: The release text is the version's section of CHANGELOG.md (from its heading to the next "## [").
+      - name: Release notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="${TAG#v}"
+          awk -v v="$VERSION" '
+            index($0, "## [" v "]") == 1 { on = 1; next }
+            on && index($0, "## [") == 1 { exit }
+            on { print }
+          ' CHANGELOG.md > release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "CHANGELOG.md has no section for $VERSION" >&2
+            exit 1
+          fi
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" --title "$TAG" --notes-file release-notes.md --verify-tag

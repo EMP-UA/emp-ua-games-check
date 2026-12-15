@@ -9,6 +9,7 @@
 import type { LinksLevel } from './gameIndex.ts';
 import type { LibraryError, LibrarySource } from './library.ts';
 import type { Category } from './match.ts';
+import type { SteamHandoffError } from './steamHandoff.ts';
 
 export type Lang = 'uk' | 'en';
 
@@ -35,6 +36,21 @@ const uk = {
   fileNote: (limitMb: string) =>
     `Увійшовши у свій акаунт Steam, ви бачите власні списки й за прихованого профілю (без входу прихований профіль їх не показує). Розмір файлу — до ${limitMb} МБ.`,
   fileLabel: 'Файл сторінки (.html)',
+  steamHeading: 'Вхід через Steam: бібліотека',
+  steamNote:
+    'Steam підтверджує лише номер вашого профілю (SteamID): пароль вводиться на сайті Steam, а не тут. Список ігор сайт отримує від Steam і одразу передає цій сторінці; ні SteamID, ні список не зберігаються. Steam віддає список лише тоді, коли в налаштуваннях приватності профілю відкрито «Подробиці ігор». Список бажаного так не отримати: для нього скористайтеся файлом.',
+  steamButton: 'Увійти через Steam',
+  checksDone: (n: string) => `Перевірок виконано: ${n}`,
+  steamSource: 'Вхід через Steam: бібліотека акаунта.',
+  steamErrors: {
+    cancelled: 'Вхід через Steam скасовано.',
+    'not-verified': 'Steam не підтвердив вхід. Спробуйте ще раз.',
+    private:
+      'Steam не віддав список ігор: у профілі приховано «Подробиці ігор». Відкрийте їх у налаштуваннях приватності профілю Steam або скористайтеся файлом бібліотеки — він працює й за прихованого профілю.',
+    empty: 'Бібліотека акаунта Steam порожня.',
+    limit: 'Вхід через Steam на сьогодні тимчасово недоступний. Скористайтеся файлом бібліотеки чи вставкою списку.',
+    unavailable: 'Steam зараз недоступний. Спробуйте трохи згодом або скористайтеся файлом бібліотеки чи вставкою списку.',
+  } satisfies Record<SteamHandoffError, string>,
   reading: 'Читаю файл…',
   checking: 'Перевіряю…',
   emptyInput: 'Список порожній: вставте хоча б одну гру.',
@@ -127,6 +143,21 @@ const en: typeof uk = {
   fileNote: (limitMb: string) =>
     `Signed in to your Steam account, you see your own lists even with a private profile (without signing in, a private profile does not show them). File size — up to ${limitMb} MB.`,
   fileLabel: 'Page file (.html)',
+  steamHeading: 'Sign in through Steam: library',
+  steamNote:
+    'Steam confirms only your profile number (SteamID): the password is entered on Steam’s site, not here. The site gets the game list from Steam and passes it straight to this page; neither the SteamID nor the list is stored. Steam returns the list only when “Game details” are public in the profile’s privacy settings. The wishlist is not available this way: please use the file for it.',
+  steamButton: 'Sign in through Steam',
+  checksDone: (n: string) => `Checks performed: ${n}`,
+  steamSource: 'Sign-in through Steam: the account library.',
+  steamErrors: {
+    cancelled: 'The Steam sign-in was cancelled.',
+    'not-verified': 'Steam did not confirm the sign-in. Please try again.',
+    private:
+      'Steam did not return the game list: “Game details” are private in the profile. Make them public in the Steam profile privacy settings, or use the library file — it works with a private profile too.',
+    empty: 'The Steam account library is empty.',
+    limit: 'Sign-in through Steam is temporarily unavailable for today. Please use the library file or paste a list.',
+    unavailable: 'Steam is unavailable right now. Please try a little later, or use the library file or paste a list.',
+  },
   reading: 'Reading the file…',
   checking: 'Checking…',
   emptyInput: 'The list is empty: paste at least one game.',

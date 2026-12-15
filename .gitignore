@@ -5,3 +5,9 @@ samples/
 *.html
 *.log
 check-index.json
+# UA: Локальні файли wrangler: збірки, стан локального запуску й локальні секрети (.dev.vars) у репозиторій не потрапляють.
+# EN: Local wrangler files: builds, local run state and local secrets (.dev.vars) never enter the repository.
+worker/node_modules/
+worker/.wrangler/
+worker/dist/
+.dev.vars*

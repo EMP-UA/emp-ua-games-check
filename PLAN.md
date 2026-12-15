@@ -143,16 +143,28 @@
   і виклик `mountCheck`; сторінки `games/src/pages/check/` і `games/src/pages/en/check/`.
 - Шапка має пункт «Перевірити свої ігри»; перемикач мови веде на ту саму сторінку іншою мовою; сторінки — у sitemap.
 
-### Етап 2 (пізніше)
-- Вхід через Steam OpenID із перевіркою `check_authentication`; офіційна кнопка «Sign in through Steam».
-- Worker на маршруті `games.emp-ua.com/api/check`, `workers_dev = false`; єдиний секрет — ключ Steam Web API.
-- Правило WAF (rate limiting) на шлях `/api/`; кеш відповіді за SteamID на годину.
-- Коли Steam недоступний — повідомлення з пропозицією скористатися вставкою чи файлом.
-- Перед етапом 2: Steam API Worker адмінки — маршрутом під `/admin/` (захист Cloudflare Access).
+### Етап 2 (v1.2.0)
+- Вхід через Steam OpenID із перевіркою `check_authentication`; офіційна кнопка «Sign in through Steam». Вхід лише
+  підтверджує SteamID (пароль вводиться на сайті Steam); список ігор Worker отримує через Steam Web API
+  (`IPlayerService/GetOwnedGames`) — лише за відкритих «Подробиць ігор» профілю. Список бажаного через вхід не
+  отримується: для нього лишається файл.
+- Worker на маршруті `games.emp-ua.com/api/*`, `workers_dev = false`, окремий від Worker статичного сайту; єдиний
+  секрет — ключ Steam Web API (лише в налаштуваннях Cloudflare). Код Worker — у цьому репозиторії, тека `worker/`,
+  щоб кожен міг перевірити, що відбувається з його SteamID.
+- Захист ключа: виклик `GetOwnedGames` лише після підтвердженого Steam входу (відповідь OpenID одноразова), тож кожен
+  витрачений виклик вимагає справжнього входу в Steam; добова межа на весь сайт — 20 000 викликів (після неї вхід
+  вимкнено до наступної доби з порадою скористатися файлом чи вставкою); правило WAF (rate limiting) на шлях `/api/`.
+- Без кешу й без збереження: Worker не зберігає ні SteamID, ні список ігор і не ставить cookies. Після входу проміжна
+  сторінка кладе список App ID у `sessionStorage` вкладки й відкриває сторінку перевірки, яка відразу читає й видаляє
+  його; далі звірка йде в браузері, як для файлу.
+- Коли Steam недоступний чи профіль приховано — повідомлення з пропозицією скористатися вставкою чи файлом.
+- Перед етапом 2: запит даних гри зі Steam для адмінки сайту — функція Cloudflare Pages під `/admin/` за Cloudflare Access,
+  з власною перевіркою токена Access; окремої публічної адреси на `workers.dev` для нього немає.
 - Лічильник виконаних перевірок — неважливий для роботи, лише статистика: після кожної успішної перевірки сторінка
   надсилає на `/api/` тільки позначку «перевірку виконано» (без списку, App ID чи SteamID); показується одним тихим рядком
-  («Перевірок виконано: N»). Той самий Worker і ліміти запитів, що й для входу; текст про приватність на сторінці й у
-  README змінюється відповідно.
+  («Перевірок виконано: N»). Той самий Worker і ліміти запитів, що й для входу; число зберігається в тому самому
+  Durable Object, що й добова межа (лише число, без жодних даних про людей); позначку приймає лише запит зі сторінки
+  цього ж сайту; текст про приватність на сторінці й у README змінюється відповідно.
 
 ### Мова й обсяг виводу
 - Сторінка двомовна від початку: `/` (українська) і `/en/` (англійська), як решта `games.emp-ua.com`.
@@ -288,16 +300,28 @@ The site uses the repository as a dependency: a local path for `npm run dev` whi
 - The header has a "Check your games" item; the language switch leads to the same page in the other language; the
   pages are in the sitemap.
 
-### Stage 2 (later)
-- Steam OpenID sign-in verified with `check_authentication`; the official "Sign in through Steam" button.
-- A Worker on the `games.emp-ua.com/api/check` route, `workers_dev = false`; the Steam Web API key is its only secret.
-- A WAF rate-limiting rule on `/api/`; the response cached per SteamID for an hour.
-- When Steam is unavailable, a message offering the paste or file option.
-- Before stage 2: the admin Steam API Worker moves to a route under `/admin/` (Cloudflare Access protection).
+### Stage 2 (v1.2.0)
+- Steam OpenID sign-in verified with `check_authentication`; the official "Sign in through Steam" button. The sign-in
+  only confirms the SteamID (the password is entered on Steam's site); the Worker gets the games list through the Steam
+  Web API (`IPlayerService/GetOwnedGames`), only when the profile's "Game details" are public. The wishlist is not
+  available through the sign-in: the file stays the way to check it.
+- A Worker on the `games.emp-ua.com/api/*` route, `workers_dev = false`, separate from the static site's Worker; the
+  Steam Web API key is its only secret (kept only in the Cloudflare settings). The Worker code lives in this repository,
+  folder `worker/`, so anyone can check what happens to their SteamID.
+- Key protection: `GetOwnedGames` is called only after a sign-in confirmed by Steam (an OpenID answer is single-use), so
+  every key call spent requires a real Steam sign-in; a site-wide daily cap of 20,000 calls (past it the sign-in is off
+  until the next day, with a suggestion to use the file or paste); a WAF rate-limiting rule on `/api/`.
+- No cache and no storage: the Worker stores neither the SteamID nor the games list and sets no cookies. After the
+  sign-in an intermediate page puts the App ID list into the tab's `sessionStorage` and opens the check page, which
+  reads and deletes it at once; matching then runs in the browser, as for a file.
+- When Steam is unavailable or the profile is private, a message offering the paste or file option.
+- Before stage 2: the site admin's Steam game-data request is a Cloudflare Pages Function under `/admin/` behind
+  Cloudflare Access, with its own Access token check; it has no separate public `workers.dev` address.
 - A counter of checks performed — not needed for the tool to work, statistics only: after each successful check the page
   sends to `/api/` only a “check performed” mark (no list, App IDs or SteamID); it is shown as one quiet line
-  (“Checks performed: N”). The same Worker and request limits as for the sign-in; the privacy text on the page and in the
-  README changes accordingly.
+  (“Checks performed: N”). The same Worker and request limits as for the sign-in; the number is kept in the same
+  Durable Object as the daily cap (a number only, with no data about people); a mark is accepted only from a page of
+  this same site; the privacy text on the page and in the README changes accordingly.
 
 ### Language and output scope
 - A bilingual page from the start: `/` (Ukrainian) and `/en/` (English), like the rest of `games.emp-ua.com`.
