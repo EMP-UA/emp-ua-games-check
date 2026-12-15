@@ -1,11 +1,17 @@
 /**
  * UA: Список ігор акаунта через Steam Web API (`IPlayerService/GetOwnedGames`) — один виклик на перевірку.
  *     Steam віддає список лише за відкритих «Подробиць ігор» профілю; для прихованого профілю відповідь порожня
- *     (`{"response":{}}`). Ключ іде лише в адресі запиту до Steam і ніде не записується й не виводиться.
+ *     (`{"response":{}}`). Список такий, яким його бачать інші: ігор, позначених як приватні, у ньому немає, а
+ *     безкоштовні ігри Steam повертає лише ті, у які гравець грав (`include_played_free_games`);
+ *     ігри з обмеженим профілем у крамниці — лише з `skip_unvetted_apps=false`.
+ *     Ключ іде лише в адресі запиту до Steam і ніде не записується й не виводиться.
  *     З відповіді беруться лише App ID і назви.
  * EN: The account's game list through the Steam Web API (`IPlayerService/GetOwnedGames`) — one call per check.
  *     Steam returns the list only when the profile's “Game details” are public; a private profile gets an empty answer
- *     (`{"response":{}}`). The key goes only into the request address to Steam and is never logged or shown.
+ *     (`{"response":{}}`). The list is as others see it: games marked as private are not in it, and Steam returns
+ *     only the free games the player has played (`include_played_free_games`);
+ *     games with a limited store profile come back only with `skip_unvetted_apps=false`.
+ *     The key goes only into the request address to Steam and is never logged or shown.
  *     Only App IDs and titles are taken from the answer.
  */
 import type { SteamHandoffGame } from '../../src/steamHandoff.ts';
@@ -39,6 +45,7 @@ export async function fetchOwnedGames(key: string, steamId: string, fetchFn: typ
     steamid: steamId,
     include_appinfo: 'true',
     include_played_free_games: 'true',
+    skip_unvetted_apps: 'false',
     format: 'json',
   });
   try {

@@ -6,7 +6,7 @@ Based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [1.2.0] - 2026-12-15
 
 ### UA: Додано
-- Вхід через Steam: бібліотека акаунта без збереження файлу. Steam підтверджує лише SteamID (OpenID 2.0, пароль вводиться на сайті Steam); Worker `worker/` на маршруті `games.emp-ua.com/api/*` перевіряє відповідь (`check_authentication`, сервер входу, адреса повернення, вигляд SteamID, підписані поля, вік відповіді) і одним викликом `IPlayerService/GetOwnedGames` отримує App ID і назви ігор
+- Вхід через Steam: бібліотека акаунта без збереження файлу. Steam підтверджує лише SteamID (OpenID 2.0, пароль вводиться на сайті Steam); Worker `worker/` на маршруті `games.emp-ua.com/api/*` перевіряє відповідь (`check_authentication`, сервер входу, адреса повернення, вигляд SteamID, підписані поля, вік відповіді) і одним викликом `IPlayerService/GetOwnedGames` отримує App ID і назви ігор (список такий, яким його бачать інші: без ігор, позначених як приватні, і з безкоштовних — лише ті, у які гравець грав; ігри з обмеженим профілем у крамниці — теж)
 - Передача списку на сторінку перевірки через `sessionStorage` вкладки (`steamHandoff.ts`): Worker нічого не зберігає й не ставить cookies, а сторінка відразу видаляє запис після читання
 - Окремі повідомлення для прихованих «Подробиць ігор», порожньої бібліотеки, скасованого чи непідтвердженого входу, недоступного Steam і вичерпаної добової межі — з порадою скористатися файлом чи вставкою
 - Захист ключа Steam Web API: виклик лише після входу, підтвердженого Steam; добова межа на весь сайт — 20 000 викликів (Durable Object `SiteState`)
@@ -16,7 +16,7 @@ Based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Тести входу через Steam (підроблені й застарілі відповіді, скасування, недоступний Steam), розбору `GetOwnedGames`, проміжної сторінки й формату передачі
 
 ### EN: Added
-- Sign-in through Steam: the account library without saving a file. Steam confirms only the SteamID (OpenID 2.0, the password is entered on Steam's site); the `worker/` Worker on the `games.emp-ua.com/api/*` route verifies the answer (`check_authentication`, the sign-in server, the return address, the SteamID form, the signed fields, the answer's age) and gets the App IDs and game titles with one `IPlayerService/GetOwnedGames` call
+- Sign-in through Steam: the account library without saving a file. Steam confirms only the SteamID (OpenID 2.0, the password is entered on Steam's site); the `worker/` Worker on the `games.emp-ua.com/api/*` route verifies the answer (`check_authentication`, the sign-in server, the return address, the SteamID form, the signed fields, the answer's age) and gets the App IDs and game titles with one `IPlayerService/GetOwnedGames` call (the list as others see it: without games marked as private, and of the free games only those the player has played; games with a limited store profile included)
 - The list handoff to the check page through the tab's `sessionStorage` (`steamHandoff.ts`): the Worker stores nothing and sets no cookies, and the page deletes the entry right after reading it
 - Dedicated messages for private “Game details”, an empty library, a cancelled or unconfirmed sign-in, an unavailable Steam and a reached daily cap — each suggesting the file or paste option
 - Steam Web API key protection: a call only after a sign-in confirmed by Steam; a site-wide daily cap of 20,000 calls (the `SiteState` Durable Object)

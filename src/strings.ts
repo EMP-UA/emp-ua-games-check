@@ -38,7 +38,7 @@ const uk = {
   fileLabel: 'Файл сторінки (.html)',
   steamHeading: 'Вхід через Steam: бібліотека',
   steamNote:
-    'Steam підтверджує лише номер вашого профілю (SteamID): пароль вводиться на сайті Steam, а не тут. Список ігор сайт отримує від Steam і одразу передає цій сторінці; ні SteamID, ні список не зберігаються. Steam віддає список лише тоді, коли в налаштуваннях приватності профілю відкрито «Подробиці ігор». Список бажаного так не отримати: для нього скористайтеся файлом.',
+    'Steam підтверджує лише номер вашого профілю (SteamID): пароль вводиться на сайті Steam, а не тут. Список ігор сайт отримує від Steam і одразу передає цій сторінці; ні SteamID, ні список не зберігаються. Steam віддає список лише тоді, коли в налаштуваннях приватності профілю відкрито «Подробиці ігор», і лише таким, яким його бачать інші: без ігор, позначених як приватні, і без безкоштовних ігор, у які ви не грали. Повний список і список бажаного дає файл зі Steam: увійшовши у свій акаунт, ви бачите на сторінці бібліотеки всі свої ігри.',
   steamButton: 'Увійти через Steam',
   checksDone: (n: string) => `Перевірок виконано: ${n}`,
   steamSource: 'Вхід через Steam: бібліотека акаунта.',
@@ -145,7 +145,7 @@ const en: typeof uk = {
   fileLabel: 'Page file (.html)',
   steamHeading: 'Sign in through Steam: library',
   steamNote:
-    'Steam confirms only your profile number (SteamID): the password is entered on Steam’s site, not here. The site gets the game list from Steam and passes it straight to this page; neither the SteamID nor the list is stored. Steam returns the list only when “Game details” are public in the profile’s privacy settings. The wishlist is not available this way: please use the file for it.',
+    'Steam confirms only your profile number (SteamID): the password is entered on Steam’s site, not here. The site gets the game list from Steam and passes it straight to this page; neither the SteamID nor the list is stored. Steam returns the list only when “Game details” are public in the profile’s privacy settings, and only as others see it: without games marked as private and without free games you have not played. The full list and the wishlist come from the file from Steam: signed in to your account, you see all your games on the library page.',
   steamButton: 'Sign in through Steam',
   checksDone: (n: string) => `Checks performed: ${n}`,
   steamSource: 'Sign-in through Steam: the account library.',

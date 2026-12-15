@@ -146,8 +146,9 @@
 ### Етап 2 (v1.2.0)
 - Вхід через Steam OpenID із перевіркою `check_authentication`; офіційна кнопка «Sign in through Steam». Вхід лише
   підтверджує SteamID (пароль вводиться на сайті Steam); список ігор Worker отримує через Steam Web API
-  (`IPlayerService/GetOwnedGames`) — лише за відкритих «Подробиць ігор» профілю. Список бажаного через вхід не
-  отримується: для нього лишається файл.
+  (`IPlayerService/GetOwnedGames`, `skip_unvetted_apps=false`) — лише за відкритих «Подробиць ігор» профілю; з
+  безкоштовних ігор Steam віддає лише ті, у які гравець грав, а ігор, позначених як приватні, не віддає зовсім (список
+  такий, яким його бачать інші). Повний список і список бажаного дає файл.
 - Worker на маршруті `games.emp-ua.com/api/*`, `workers_dev = false`, окремий від Worker статичного сайту; єдиний
   секрет — ключ Steam Web API (лише в налаштуваннях Cloudflare). Код Worker — у цьому репозиторії, тека `worker/`,
   щоб кожен міг перевірити, що відбувається з його SteamID.
@@ -303,8 +304,9 @@ The site uses the repository as a dependency: a local path for `npm run dev` whi
 ### Stage 2 (v1.2.0)
 - Steam OpenID sign-in verified with `check_authentication`; the official "Sign in through Steam" button. The sign-in
   only confirms the SteamID (the password is entered on Steam's site); the Worker gets the games list through the Steam
-  Web API (`IPlayerService/GetOwnedGames`), only when the profile's "Game details" are public. The wishlist is not
-  available through the sign-in: the file stays the way to check it.
+  Web API (`IPlayerService/GetOwnedGames`, `skip_unvetted_apps=false`), only when the profile's "Game details" are
+  public; of the free games, Steam returns only those the player has played, and it never returns games marked as
+  private (the list is as others see it). The full list and the wishlist come from the file.
 - A Worker on the `games.emp-ua.com/api/*` route, `workers_dev = false`, separate from the static site's Worker; the
   Steam Web API key is its only secret (kept only in the Cloudflare settings). The Worker code lives in this repository,
   folder `worker/`, so anyone can check what happens to their SteamID.
