@@ -38,7 +38,15 @@ const uk = {
   fileLabel: 'Файл сторінки (.html)',
   steamHeading: 'Вхід через Steam: бібліотека',
   steamNote:
-    'Steam підтверджує лише номер вашого профілю (SteamID): пароль вводиться на сайті Steam, а не тут. Список ігор сайт отримує від Steam і одразу передає цій сторінці; ні SteamID, ні список не зберігаються. Steam віддає список лише тоді, коли в налаштуваннях приватності профілю відкрито «Подробиці ігор», і лише таким, яким його бачать інші: без ігор, позначених як приватні, і без безкоштовних ігор, у які ви не грали. Повний список і список бажаного дає файл зі Steam: увійшовши у свій акаунт, ви бачите на сторінці бібліотеки всі свої ігри.',
+    'Steam підтверджує лише номер вашого профілю (SteamID): пароль вводиться на сайті Steam, а не тут. Список ігор сайт отримує від Steam і одразу передає цій сторінці; ні SteamID, ні список не зберігаються.',
+  steamLimitsHeading: 'Steam віддає не всі ігри:',
+  steamLimits: [
+    'лише коли в налаштуваннях приватності профілю відкрито «Подробиці ігор»;',
+    'без ігор, позначених як приватні;',
+    'без безкоштовних ігор, у які ви не грали;',
+    'без списку бажаного.',
+  ],
+  steamFull: 'Усі ігри дає файл зі Steam: збережіть сторінку бібліотеки чи списку бажаного, увійшовши у свій акаунт Steam у браузері.',
   steamButton: 'Увійти через Steam',
   checksDone: (n: string) => `Перевірок виконано: ${n}`,
   steamSource: 'Вхід через Steam: бібліотека акаунта.',
@@ -145,7 +153,15 @@ const en: typeof uk = {
   fileLabel: 'Page file (.html)',
   steamHeading: 'Sign in through Steam: library',
   steamNote:
-    'Steam confirms only your profile number (SteamID): the password is entered on Steam’s site, not here. The site gets the game list from Steam and passes it straight to this page; neither the SteamID nor the list is stored. Steam returns the list only when “Game details” are public in the profile’s privacy settings, and only as others see it: without games marked as private and without free games you have not played. The full list and the wishlist come from the file from Steam: signed in to your account, you see all your games on the library page.',
+    'Steam confirms only your profile number (SteamID): the password is entered on Steam’s site, not here. The site gets the game list from Steam and passes it straight to this page; neither the SteamID nor the list is stored.',
+  steamLimitsHeading: 'Steam does not return every game:',
+  steamLimits: [
+    'only when “Game details” are public in the profile’s privacy settings;',
+    'without games marked as private;',
+    'without free games you have not played;',
+    'without the wishlist.',
+  ],
+  steamFull: 'All games come from the file from Steam: save the library or wishlist page while signed in to your Steam account in the browser.',
   steamButton: 'Sign in through Steam',
   checksDone: (n: string) => `Checks performed: ${n}`,
   steamSource: 'Sign-in through Steam: the account library.',

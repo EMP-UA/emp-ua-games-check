@@ -176,6 +176,13 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
       { className: 'egc-panel egc-panel-steam' },
       el('h2', { className: 'egc-panel-title' }, T.steamHeading),
       el('p', { className: 'egc-hint' }, T.steamNote),
+      el(
+        'div',
+        { className: 'egc-note' },
+        el('p', { className: 'egc-note-title' }, T.steamLimitsHeading),
+        el('ul', { className: 'egc-note-list' }, ...T.steamLimits.map(item => el('li', {}, item))),
+        el('p', {}, T.steamFull),
+      ),
       el('div', { className: 'egc-actions' }, login),
     );
   }

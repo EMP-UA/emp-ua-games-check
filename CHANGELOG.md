@@ -3,6 +3,14 @@
 Формат базується на [Keep a Changelog](https://keepachangelog.com/uk/1.1.0/).
 Based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.1] - 2026-12-15
+
+### UA: Змінено
+- Панель входу через Steam: обмеження списку, який віддає Steam (відкриті «Подробиці ігор», без приватних ігор, без безкоштовних ігор без запуску, без списку бажаного), винесено в окремий виділений блок (`egc-note`) зі списком пунктів і рядком про файл, що дає всі ігри
+
+### EN: Changed
+- The Steam sign-in panel: the limits of the list Steam returns (public “Game details”, no private games, no unplayed free games, no wishlist) are moved into a separate highlighted block (`egc-note`) with a bullet list and a line about the file that gives all games
+
 ## [1.2.0] - 2026-12-15
 
 ### UA: Додано
