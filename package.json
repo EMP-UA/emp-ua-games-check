@@ -1,0 +1,21 @@
+{
+  "name": "emp-ua-games-check",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Game-list check against the EMP_UA games database (games.emp-ua.com): matching logic and the in-browser check UI.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./ui": "./src/ui.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "license": "GPL-3.0-only"
+}

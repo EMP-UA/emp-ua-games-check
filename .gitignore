@@ -1,0 +1,7 @@
+# UA: Залежності, локальні зразки й згенеровані файли в репозиторій не потрапляють.
+# EN: Dependencies, local samples and generated files never enter the repository.
+node_modules/
+samples/
+*.html
+*.log
+check-index.json
