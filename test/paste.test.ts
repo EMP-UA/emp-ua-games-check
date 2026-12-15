@@ -48,3 +48,30 @@ test('the line limit is enforced without truncation / ліміт рядків д
   const over = parsePaste(Array.from({ length: PASTE_LINE_LIMIT + 1 }, (_, i) => String(i + 1)).join('\n'));
   assert.deepEqual(over, { ok: false, error: 'too-many-lines', lines: PASTE_LINE_LIMIT + 1, limit: PASTE_LINE_LIMIT });
 });
+
+test('a line listing App IDs or links is split / рядок зі списком App ID чи посилань ділиться', () => {
+  const r = parsePaste('1001, 1002;1003 1004\thttps://store.steampowered.com/app/1005/Epsilon/ , 1001');
+  assert.ok(r.ok);
+  assert.deepEqual(r.items.map(i => i.appId), ['1001', '1002', '1003', '1004', '1005']);
+  assert.equal(r.duplicates, 1);
+});
+
+test('a title with commas or spaces stays whole / назва з комами чи пробілами лишається цілою', () => {
+  const r = parsePaste(['Papers, Please', 'Warhammer 40,000: Dawn of War', '1 2 Switch', '1001 Alpha', '40,000'].join('\n'));
+  assert.ok(r.ok);
+  assert.deepEqual(
+    r.items.map(i => [i.appId, i.title]),
+    [[undefined, 'Papers, Please'], [undefined, 'Warhammer 40,000: Dawn of War'], [undefined, '1 2 Switch'], [undefined, '1001 Alpha'], [undefined, '40,000']],
+  );
+});
+
+test('a long line of App IDs is not cut by the line-length limit, but the game limit applies / довгий рядок App ID не відкидається за довжиною, але ліміт ігор діє', () => {
+  const ids = Array.from({ length: 1000 }, (_, i) => String(i + 1));
+  const r = parsePaste(ids.join(', '));
+  assert.ok(r.ok);
+  assert.equal(r.items.length, 1000);
+  assert.equal(r.skipped, 0);
+
+  const over = parsePaste(Array.from({ length: PASTE_LINE_LIMIT + 1 }, (_, i) => String(i + 1)).join(' '));
+  assert.deepEqual(over, { ok: false, error: 'too-many-lines', lines: PASTE_LINE_LIMIT + 1, limit: PASTE_LINE_LIMIT });
+});

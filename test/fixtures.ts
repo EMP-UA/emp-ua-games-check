@@ -36,6 +36,32 @@ export const SAMPLE_INDEX = makeIndex([
   { t: 'Theta Classic', id: '1009', l: 'none', d: 'Theta', p: 'Theta', q: 'theta-classic-2017' },
 ]);
 
+/** UA: Службовий каталог у форматі `/check-catalog.json`. / EN: A service catalogue in the `/check-catalog.json` format. */
+export function makeCatalog(c: unknown[], games: unknown[], extra: Record<string, unknown> = {}): Record<string, unknown> {
+  return { v: 1, built: '2026-01-02', updated: '2026-01-01', count: games.length, c, games, ...extra };
+}
+
+/**
+ * UA: Типовий каталог: компанії з усіма рівнями, без позиції, з фільтром таблиці й без нього; ігри з App ID, яких немає
+ *     в SAMPLE_INDEX (крім 2008 — гри, що збігається назвою з грою бази «Theta Classic»).
+ * EN: A typical catalogue: companies with every level, without a stance, with and without a table filter; games with App IDs
+ *     absent from SAMPLE_INDEX (except 2008 — a game sharing its title with the database game “Theta Classic”).
+ */
+export const SAMPLE_CATALOG = makeCatalog(
+  [
+    { n: 'Omega Corp', l: 'direct', f: 'dev=Omega Corp' },
+    { n: 'Sigma Games', l: 'probable', f: 'pub=Sigma Games' },
+    { n: 'Kappa Indie' },
+    { n: 'Lambda Pub', l: 'none' },
+  ],
+  [
+    { id: '2001', t: 'Omega Strike', l: 'direct', d: [0], p: [0] },
+    { id: '2002', t: 'Kappa Tales', l: 'probable', d: [2], p: [1] },
+    { id: '2003', t: 'Lambda Garden', l: 'none', d: [2], p: [3] },
+    { id: '2008', t: 'Theta Classic', l: 'probable', d: [2], p: [1] },
+  ],
+);
+
 /** UA: Запис бібліотеки у форматі запиту `OwnedGames`. / EN: A library record in the `OwnedGames` query format. */
 export interface RawLibraryGame {
   appid: unknown;

@@ -2,22 +2,30 @@
  * UA: Інтерфейс перевірки в браузері: форма вставки, вибір файлу бібліотеки й виведення результату.
  *     `mountCheck` будує інтерфейс усередині переданого елемента; вигляд задає сторінка сайту (класи `egc-*`).
  *     Безпека й приватність:
- *     - єдиний мережевий запит — завантаження індексу бази з адреси `indexUrl` (того самого сайту);
+ *     - мережеві запити — лише завантаження індексу бази з адреси `indexUrl` і, коли у списку є ігри поза базою,
+ *       службового каталогу з адреси `catalog.url` (обидва — статичні файли того самого сайту; жодних даних користувача
+ *       в запитах немає);
  *     - список користувача й файл обробляються лише в пам'яті сторінки й нікуди не надсилаються;
  *     - нічого не зберігається (ні localStorage, ні cookies);
  *     - будь-який текст (ввід, назви з файлу, дані індексу) виводиться лише через `textContent`, ніколи як HTML;
- *     - зовнішніх посилань у результаті немає: назва гри веде лише на її картку в таблиці бази.
+ *     - зовнішніх посилань у результаті немає: назва гри веде лише на її картку в таблиці бази, а компанія з
+ *       ширшої перевірки — на таблицю бази з фільтром за цією компанією.
  * EN: The in-browser check interface: the paste form, the library file picker and the result output.
  *     `mountCheck` builds the interface inside the given element; the site page provides the look (`egc-*` classes).
  *     Security and privacy:
- *     - the only network request is loading the database index from `indexUrl` (on the same site);
+ *     - the only network requests load the database index from `indexUrl` and, when the list holds games outside the
+ *       database, the service catalogue from `catalog.url` (both are static files on the same site; the requests carry
+ *       no user data);
  *     - the user's list and file are processed in page memory only and sent nowhere;
  *     - nothing is stored (no localStorage, no cookies);
  *     - all text (input, titles from the file, index data) is rendered through `textContent` only, never as HTML;
- *     - the result holds no external links: a game title leads only to its card in the database table.
+ *     - the result holds no external links: a game title leads only to its card in the database table, and a company
+ *       from the wider check leads to the database table filtered by that company.
  */
+import { createCatalogMatcher, readCatalog } from './catalog.ts';
+import type { CatalogCompany, CatalogMatch, CatalogMatcher, CatalogMatchResult } from './catalog.ts';
 import { readIndex } from './gameIndex.ts';
-import type { IndexGame } from './gameIndex.ts';
+import type { IndexGame, LinksLevel } from './gameIndex.ts';
 import type { InputItem } from './input.ts';
 import { LIBRARY_FILE_SIZE_LIMIT, parseLibraryHtml } from './library.ts';
 import { CATEGORIES, createMatcher } from './match.ts';
@@ -35,6 +43,13 @@ export interface CheckOptions {
   indexUrl: string;
   /** UA: Адреса таблиці бази мовою сторінки (`/` чи `/en/`); до неї додається `?game=<slug>`. / EN: The database table address in the page language (`/` or `/en/`); `?game=<slug>` is appended to it. */
   tableUrl: string;
+  /**
+   * UA: Службовий каталог для ширшої перевірки (див. catalog.ts): адреса на тому самому сайті (напр. `/check-catalog.json`),
+   *     кількість ігор і дата каталогу (РРРР-ММ-ДД) — для рядка над формою. Без цього параметра ширшої перевірки немає.
+   * EN: The service catalogue for the wider check (see catalog.ts): its address on the same site (e.g. `/check-catalog.json`),
+   *     the number of games and the catalogue date (YYYY-MM-DD) — for the line above the form. Without it there is no wider check.
+   */
+  catalog?: { url: string; count: number; updated: string };
   /**
    * UA: Викликається після кожного виведення результату й після згортання чи розгортання його блоку — напр., щоб
    *     сторінка перерахувала свою навігацію. Рядки результату мають клас `egc-row` і атрибут `data-sort` (назва,
@@ -82,7 +97,10 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
   const uid = `egc-${Math.random().toString(36).slice(2, 8)}`;
 
   let matcher: Matcher | undefined;
+  let catalogMatcher: Promise<CatalogMatcher | undefined> | undefined;
   let busy = false;
+  const dateFormat = new Intl.DateTimeFormat(T.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const formatDate = (iso: string) => dateFormat.format(new Date(`${iso}T00:00:00Z`));
 
   // --- UA: Розмітка інструмента. / EN: The tool markup. ---
   const indexInfo = el('p', { className: 'egc-index-info' }, T.indexLoading);
@@ -209,7 +227,7 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
     return `${item.label} · ${idText}`;
   }
 
-  function renderNotFound(items: InputItem[]): HTMLElement {
+  function renderNotFound(items: InputItem[], afterCatalog: boolean): HTMLElement {
     const sorted = items.map(item => notFoundText(item)).sort((a, b) => collator.compare(a, b));
     return el(
       'details',
@@ -217,16 +235,89 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
       el(
         'summary',
         { className: 'egc-block-head' },
-        el('h3', { className: 'egc-category-title' }, T.notFoundHeading(num(items.length))),
-        el('p', { className: 'egc-category-note' }, T.notFoundNote),
+        el('h3', { className: 'egc-category-title' }, (afterCatalog ? T.notFoundWiderHeading : T.notFoundHeading)(num(items.length))),
+        el('p', { className: 'egc-category-note' }, afterCatalog ? T.notFoundWiderNote : T.notFoundNote),
       ),
       el('ul', { className: 'egc-plain-list' }, ...sorted.map(text => el('li', { className: 'egc-row', attrs: { 'data-sort': text } }, text))),
     );
   }
 
-  function render(result: MatchResult, total: number, extraNotes: string[]): void {
+  /** UA: Компанія з ширшої перевірки: назва (посилання на таблицю бази з фільтром, коли компанія там є) і її рівень. / EN: A company from the wider check: its name (a link to the database table filter when the company is there) and its level. */
+  function renderCompany(company: CatalogCompany): Node[] {
+    const name = company.filter
+      ? el(
+          'a',
+          {
+            className: 'egc-company',
+            title: T.openCompany,
+            attrs: {
+              href: `${options.tableUrl}?${company.filter.key}=${encodeURIComponent(company.filter.value)}`,
+              target: '_blank',
+              rel: 'noopener',
+            },
+          },
+          company.name,
+        )
+      : el('span', { className: 'egc-company' }, company.name);
+    const level = company.links ? T.companyLinks[company.links] : T.companyNotResearched;
+    return [name, document.createTextNode(` (${level})`)];
+  }
+
+  function renderCompanyRole(label: string, companies: CatalogCompany[]): HTMLElement | null {
+    if (!companies.length) return null;
+    const parts: Node[] = [document.createTextNode(`${label}: `)];
+    companies.forEach((company, i) => {
+      if (i > 0) parts.push(document.createTextNode(', '));
+      parts.push(...renderCompany(company));
+    });
+    return el('span', { className: 'egc-company-role' }, ...parts);
+  }
+
+  function renderCatalogGame(item: CatalogMatch): HTMLLIElement {
+    const { game } = item;
+    const tags: HTMLElement[] = [];
+    if (item.byTitle) tags.push(el('span', { className: 'egc-tag egc-tag-title', title: T.tagByTitleTitle }, T.tagByTitle));
+    const roles = [renderCompanyRole(T.developer, game.developers), renderCompanyRole(T.publisher, game.publishers)];
+    const line: Child[] = [`App ID ${game.appId}`];
+    for (const role of roles) if (role) line.push(' · ', role);
+    return el(
+      'li',
+      { className: 'egc-game egc-row', attrs: { 'data-sort': game.title } },
+      el('div', { className: 'egc-game-head' }, el('span', { className: 'egc-game-title' }, game.title), ...tags),
+      el('div', { className: 'egc-game-companies' }, ...line),
+    );
+  }
+
+  function renderCatalogLevel(level: LinksLevel, games: CatalogMatch[]): HTMLElement {
+    const sorted = [...games].sort((a, b) => collator.compare(a.game.title, b.game.title));
+    const block = el(
+      'details',
+      { className: `egc-block egc-category egc-wider egc-${level}` },
+      el(
+        'summary',
+        { className: 'egc-block-head' },
+        el('h3', { className: 'egc-category-title' }, T.catalogBlock(T.categories[level], num(games.length))),
+        el('p', { className: 'egc-category-note' }, T.catalogCategoryNotes[level]),
+      ),
+      el('ul', { className: 'egc-list' }, ...sorted.map(renderCatalogGame)),
+    );
+    block.open = true;
+    return block;
+  }
+
+  /**
+   * UA: Результат ширшої перевірки: `undefined` — її не виконували (немає каталогу чи ігор поза базою), `null` — каталог
+   *     не завантажився.
+   * EN: The wider check result: `undefined` — it was not run (no catalogue or no games outside the database), `null` — the
+   *     catalogue failed to load.
+   */
+  type Wider = CatalogMatchResult | null | undefined;
+
+  function render(result: MatchResult, total: number, extraNotes: string[], wider: Wider): void {
     const heading = el('h2', { className: 'egc-result-title', attrs: { tabindex: '-1' } }, T.resultHeading);
     const notes = [T.summary(num(total), num(result.matched.length), num(result.notFound.length)), ...extraNotes];
+    if (wider) notes.push(T.catalogSummary(num(wider.matched.length)));
+    if (wider === null) notes.push(T.catalogFailed);
     const sections: HTMLElement[] = [];
     for (const category of CATEGORIES) {
       const games = result.matched.filter(m => m.category === category);
@@ -235,11 +326,63 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
     const parts: Node[] = [heading, ...notes.map(note => el('p', { className: 'egc-summary' }, note))];
     if (!result.matched.length) parts.push(el('p', { className: 'egc-empty' }, T.noMatches));
     parts.push(...sections);
-    if (result.notFound.length) parts.push(renderNotFound(result.notFound));
+    if (wider && wider.matched.length && options.catalog) {
+      parts.push(
+        el(
+          'div',
+          { className: 'egc-wider-intro' },
+          el('h3', { className: 'egc-wider-title' }, T.catalogHeading),
+          el('p', { className: 'egc-category-note' }, T.catalogNote(num(options.catalog.count), formatDate(options.catalog.updated))),
+        ),
+      );
+      for (const level of ['direct', 'probable', 'none'] as const) {
+        const games = wider.matched.filter(m => m.game.links === level);
+        if (games.length) parts.push(renderCatalogLevel(level, games));
+      }
+    }
+    if (wider) {
+      if (wider.notFound.length) parts.push(renderNotFound(wider.notFound, true));
+    } else if (result.notFound.length) {
+      parts.push(renderNotFound(result.notFound, false));
+    }
     results.replaceChildren(...parts);
     heading.focus({ preventScroll: true });
     heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
     options.onRender?.();
+  }
+
+  /**
+   * UA: Завантажує службовий каталог один раз за відвідування сторінки (лише коли він уперше знадобився);
+   *     `undefined` — каталог не завантажився чи має невідомий формат.
+   * EN: Loads the service catalogue once per page visit (only when it is first needed); `undefined` — the catalogue failed
+   *     to load or has an unknown format.
+   */
+  function loadCatalog(): Promise<CatalogMatcher | undefined> {
+    const url = options.catalog?.url;
+    if (!url) return Promise.resolve(undefined);
+    catalogMatcher ??= fetch(url, { credentials: 'omit', cache: 'no-cache' })
+      .then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json() as Promise<unknown>;
+      })
+      .then(json => createCatalogMatcher(readCatalog(json)))
+      .catch(() => {
+        catalogMatcher = undefined;
+        return undefined;
+      });
+    return catalogMatcher;
+  }
+
+  /** UA: Звірка з базою, а для ігор поза базою — ширша перевірка за каталогом. / EN: Matching against the database, then the wider check by the catalogue for games outside it. */
+  async function check(active: Matcher, items: InputItem[], extraNotes: string[]): Promise<void> {
+    const result = active.match(items);
+    let wider: Wider;
+    if (options.catalog && result.notFound.length) {
+      showStatus(T.catalogLoading);
+      const loaded = await loadCatalog();
+      wider = loaded ? loaded.match(result.notFound) : null;
+    }
+    render(result, items.length, extraNotes, wider);
   }
 
   // --- UA: Дії користувача. / EN: User actions. ---
@@ -261,7 +404,7 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
       parsed.skipped ? T.skipped(num(parsed.skipped)) : '',
       parsed.duplicates ? T.duplicates(num(parsed.duplicates)) : '',
     ].filter(Boolean);
-    render(matcher.match(parsed.items), parsed.items.length, extra);
+    await check(matcher, parsed.items, extra);
     showStatus('');
     setBusy(false);
   });
@@ -306,7 +449,7 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
       setBusy(false);
       return;
     }
-    render(matcher.match(parsed.items), parsed.items.length, [T.sources[parsed.source]]);
+    await check(matcher, parsed.items, [T.sources[parsed.source]]);
     showStatus('');
     setBusy(false);
   });
@@ -321,9 +464,10 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
     .then(json => {
       const index = readIndex(json);
       matcher = createMatcher(index);
-      const date = new Intl.DateTimeFormat(T.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
-        .format(new Date(`${index.built}T00:00:00Z`));
-      indexInfo.textContent = T.indexReady(num(index.games.length), date);
+      const date = formatDate(index.built);
+      indexInfo.textContent = options.catalog
+        ? T.indexReadyCatalog(num(index.games.length), date, num(options.catalog.count))
+        : T.indexReady(num(index.games.length), date);
       setBusy(false);
     })
     .catch(() => {

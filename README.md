@@ -12,9 +12,9 @@
 
 ## Про проєкт / About
 
-**UA:** Логіка зіставлення й інтерфейс сторінки перевірки на [games.emp-ua.com/check/](https://games.emp-ua.com/check/). Гравець вставляє список ігор або вибирає збережену сторінку своєї бібліотеки чи списку бажаного Steam, а сторінка показує, які з цих ігор мають у базі підтверджені чи ймовірні зв'язки з країною-агресором. Мета — допомогти свідомо обмежити гроші, що йдуть компаніям зі зв'язками з країною-агресором, і відфільтрувати такий вміст. Звірка йде **лише з базою сайту**: ігри, яких у ній немає, не скануються й не оцінюються, а сторінка прямо показує, скільки ігор у базі. Рівень зв'язків — та сама мітка, що й у таблиці бази: вона підсумовує дані про саму гру, її розробника й видавця.
+**UA:** Логіка зіставлення й інтерфейс сторінки перевірки на [games.emp-ua.com/check/](https://games.emp-ua.com/check/). Гравець вставляє список ігор або вибирає збережену сторінку своєї бібліотеки чи списку бажаного Steam, а сторінка показує, які з цих ігор мають у базі підтверджені чи ймовірні зв'язки з країною-агресором. Мета — допомогти свідомо обмежити гроші, що йдуть компаніям зі зв'язками з країною-агресором, і відфільтрувати такий вміст. Звірка йде **лише з базою сайту** і службовим каталогом автора (ширша перевірка за розробником і видавцем, див. нижче): інші ігри не скануються й не оцінюються, а сторінка прямо показує, скільки ігор у базі й у каталозі. Рівень зв'язків — та сама мітка, що й у таблиці бази: вона підсумовує дані про саму гру, її розробника й видавця.
 
-**EN:** The matching logic and the interface of the check page at [games.emp-ua.com/en/check/](https://games.emp-ua.com/en/check/). A player pastes a game list or picks a saved page of their Steam library or wishlist, and the page shows which of these games have confirmed or probable ties to the aggressor state in the database. The aim is to help knowingly limit the money that goes to companies with ties to the aggressor state, and to filter such content. Matching covers **the site database only**: games that are not in it are neither scanned nor assessed, and the page states plainly how many games the database holds. The ties level is the same mark as in the database table: it sums up the data on the game itself, its developer and its publisher.
+**EN:** The matching logic and the interface of the check page at [games.emp-ua.com/en/check/](https://games.emp-ua.com/en/check/). A player pastes a game list or picks a saved page of their Steam library or wishlist, and the page shows which of these games have confirmed or probable ties to the aggressor state in the database. The aim is to help knowingly limit the money that goes to companies with ties to the aggressor state, and to filter such content. Matching covers **the site database only**, plus the author's service catalogue (the wider check by developer and publisher, see below): other games are neither scanned nor assessed, and the page states plainly how many games the database and the catalogue hold. The ties level is the same mark as in the database table: it sums up the data on the game itself, its developer and its publisher.
 
 ---
 
@@ -30,22 +30,24 @@
 
 **UA:**
 
-- **Вставка списку** — по одній грі в рядку: Steam App ID, посилання з `/app/<id>` або назва гри. До 20 000 рядків; порожні рядки пропускаються, повтори зводяться в один запис, рядки, що не можуть бути грою, рахуються окремо.
-- **Файл зі Steam** — збережена сторінка власної бібліотеки (`steamcommunity.com/my/games/?tab=all`) чи списку бажаного (Ctrl+S → «Веб-сторінка, лише HTML»), до 50 МБ. Власник бачить свої списки й за прихованого профілю. З даних сторінки (`valve-ssr-data` → `renderContext.queryData` → запит `OwnedGames` для бібліотеки чи `WishlistSortedFiltered` для бажаного) беруться лише App ID і назви ігор; решта не читається. Сторінка бібліотеки містить назви й App ID усіх ігор, а сторінка бажаного — App ID усіх ігор і назви лише перших показаних (решту назв Steam довантажує під час гортання); звірка йде за App ID, тож на результат це не впливає, а ігри поза базою з бажаного показуються здебільшого лише за App ID. Списки з тисяч ігор розбираються за частки секунди.
+- **Вставка списку** — по одній грі в рядку: Steam App ID, посилання з `/app/<id>` або назва гри; App ID і посилання можна також писати в один рядок через кому, крапку з комою чи пробіл (рядок із назвою не ділиться: назви самі містять коми й пробіли). До 20 000 ігор; порожні рядки пропускаються, повтори зводяться в один запис, рядки, що не можуть бути грою, рахуються окремо.
+- **Файл зі Steam** — збережена сторінка власної бібліотеки (`steamcommunity.com/my/games/?tab=all`) чи списку бажаного (Ctrl+S → «Веб-сторінка, лише HTML»), до 50 МБ. Власник, увійшовши у свій акаунт Steam у браузері, бачить свої списки й за прихованого профілю (без входу прихований профіль їх не показує). З даних сторінки (`valve-ssr-data` → `renderContext.queryData` → запит `OwnedGames` для бібліотеки чи `WishlistSortedFiltered` для бажаного) беруться лише App ID і назви ігор; решта не читається. Сторінка бібліотеки містить назви й App ID усіх ігор, а сторінка бажаного — App ID усіх ігор і назви лише перших показаних (решту назв Steam довантажує під час гортання); звірка йде за App ID, тож на результат це не впливає, а ігри поза базою з бажаного показуються здебільшого лише за App ID. Списки з тисяч ігор розбираються за частки секунди.
 - **Окремі повідомлення про помилки файлу** — файл, збережений як «Веб-сторінка повністю» (без даних), пошкоджені дані, інша сторінка чи змінений формат сторінки Steam, порожній список; жодна з них не дає мовчки порожнього результату.
 - **Зіставлення** — спершу точний збіг за App ID, далі за нормалізованою назвою (українська й англійська назви з бази; регістр, ™®©, апострофи всіх видів, пунктуація й невидимі символи не враховуються). Нечіткого пошуку немає. Гра з файлу, App ID якої в базі немає, за назвою зіставляється лише з іграми бази без App ID (ігри на інших платформах), тож різні ігри з однаковою назвою (оригінал і рімейк) не плутаються.
 - **Категорії результату** — підтверджені зв'язки, ймовірні зв'язки, збір даних триває, зв'язків не виявлено, немає в базі. «Не виявлено» не показується, поки збір даних про гру триває; виявлені зв'язки з позначкою «збір даних триває» не зникають. Збіг за назвою позначається окремо.
 - **Рядок результату** — назва гри (посилання на її картку в таблиці бази), App ID, розробник і видавець простим текстом; у списку «Немає в базі» — назва чи рядок вводу та App ID, коли він є.
+- **Ширша перевірка за розробником і видавцем** — ігри, яких немає в базі, звіряються зі службовим каталогом сайту (`/check-catalog.json`): ігри, розробник чи видавець яких уже має позицію в базі компаній. Самі ці ігри не досліджувались, тож результат іде окремим розділом: рівень гри — найгірший серед її компаній, а біля кожного розробника й видавця — його власний рівень або «не досліджено»; компанія, що є в таблиці бази, — посилання на таблицю з фільтром за нею. Каталог завантажується лише тоді, коли у списку є ігри поза базою; збіг — за App ID, а для вставлених назв — за назвою тими самими правилами. Ігри, яких немає ні в базі, ні в каталозі, не оцінюються.
 - **Двомовний інтерфейс** — українська й англійська.
 
 **EN:**
 
-- **List paste** — one game per line: a Steam App ID, a link containing `/app/<id>`, or a game title. Up to 20,000 lines; empty lines are skipped, repeats collapse into one entry, and lines that cannot be a game are counted separately.
-- **A file from Steam** — a saved page of the account's own library (`steamcommunity.com/my/games/?tab=all`) or wishlist (Ctrl+S → “Webpage, HTML only”), up to 50 MB. The owner sees their lists even with a private profile. Only the App IDs and game titles are taken from the page data (`valve-ssr-data` → `renderContext.queryData` → the `OwnedGames` query for the library or `WishlistSortedFiltered` for the wishlist); nothing else is read. The library page holds the titles and App IDs of all games, while the wishlist page holds the App IDs of all games but the titles of only the first ones shown (Steam loads the other titles while scrolling); matching goes by App ID, so the result is not affected, and wishlist games outside the database are mostly shown by App ID only. Lists of thousands of games are parsed in a fraction of a second.
+- **List paste** — one game per line: a Steam App ID, a link containing `/app/<id>`, or a game title; App IDs and links may also share a line, separated by commas, semicolons or spaces (a line with a title is never split: titles contain commas and spaces themselves). Up to 20,000 games; empty lines are skipped, repeats collapse into one entry, and lines that cannot be a game are counted separately.
+- **A file from Steam** — a saved page of the account's own library (`steamcommunity.com/my/games/?tab=all`) or wishlist (Ctrl+S → “Webpage, HTML only”), up to 50 MB. The owner, signed in to their Steam account in the browser, sees their lists even with a private profile (without signing in, a private profile does not show them). Only the App IDs and game titles are taken from the page data (`valve-ssr-data` → `renderContext.queryData` → the `OwnedGames` query for the library or `WishlistSortedFiltered` for the wishlist); nothing else is read. The library page holds the titles and App IDs of all games, while the wishlist page holds the App IDs of all games but the titles of only the first ones shown (Steam loads the other titles while scrolling); matching goes by App ID, so the result is not affected, and wishlist games outside the database are mostly shown by App ID only. Lists of thousands of games are parsed in a fraction of a second.
 - **Dedicated file error messages** — a file saved as “Webpage, Complete” (no data), damaged data, another page or a changed Steam page format, an empty list; none of them silently yields an empty result.
 - **Matching** — first an exact App ID match, then a normalised title match (the database's Ukrainian and English titles; case, ™®©, apostrophes of every kind, punctuation and invisible characters are ignored). There is no fuzzy matching. A game from the file whose App ID is not in the database is matched by title only to database games without an App ID (games on other platforms), so different games sharing a title (an original and a remake) are never mixed up.
 - **Result categories** — confirmed ties, probable ties, data collection in progress, no ties found, not in the database. “No ties found” is never shown while data collection on a game continues; ties already found stay in place with a “data collection in progress” tag. A title match is marked separately.
 - **Result row** — the game title (a link to its card in the database table), App ID, developer and publisher as plain text; in the “Not in the database” list — the title or input line plus the App ID when there is one.
+- **Wider check by developer and publisher** — games that are not in the database are matched against the site's service catalogue (`/check-catalog.json`): games whose developer or publisher already has a stance in the companies database. These games themselves were not researched, so the result goes into a separate section: the game's level is the worst among its companies, and every developer and publisher shows its own level or “not researched”; a company present in the database table links to the table filtered by it. The catalogue is loaded only when the list holds games outside the database; matching goes by App ID, and for pasted titles by title under the same rules. Games in neither the database nor the catalogue are not assessed.
 - **Bilingual interface** — Ukrainian and English.
 
 ### Вимоги / Requirements
@@ -60,17 +62,19 @@
 
 **UA:**
 - Список і файл обробляються лише в браузері гравця й нікуди не надсилаються; нічого не зберігається (ні localStorage, ні cookies).
-- Єдиний мережевий запит — завантаження індексу бази з того самого сайту; політика безпеки сторінки (`connect-src 'self'`) інших запитів не дозволяє.
+- Мережеві запити — лише завантаження індексу бази й (коли у списку є ігри поза базою) службового каталогу: обидва — статичні файли того самого сайту, без жодних даних гравця в запиті; політика безпеки сторінки (`connect-src 'self'`) інших запитів не дозволяє.
 - Будь-який текст — ввід, назви з файлу, дані індексу — виводиться лише як текст (`textContent`), ніколи як HTML.
-- Індекс перевіряється перед використанням: невідома версія формату відхиляється, неправильні записи відкидаються.
-- У репозиторії немає ні індексу бази, ні жодних даних гравців — лише код і логіка в md.
+- Індекс і каталог перевіряються перед використанням: невідома версія формату відхиляється, неправильні записи відкидаються.
+- Переконатися в цьому можна самому: в інструментах розробника браузера (F12) на вкладці «Мережа» під час перевірки видно лише завантаження `check-index.json` і, коли у списку є ігри поза базою, `check-catalog.json` — без жодних даних гравця; код, який виконує сторінка, — на вкладці «Джерела». Сторінка перевірки пояснює це в блоці «Як переконатися, що список не покидає браузер».
+- У репозиторії немає ні індексу бази, ні каталогу, ні жодних даних гравців — лише код і логіка в md.
 
 **EN:**
 - The list and the file are processed in the player's browser only and sent nowhere; nothing is stored (no localStorage, no cookies).
-- The only network request is loading the database index from the same site; the page's security policy (`connect-src 'self'`) allows no other requests.
+- The only network requests load the database index and (when the list holds games outside the database) the service catalogue: both are static files on the same site, and no player data are sent; the page's security policy (`connect-src 'self'`) allows no other requests.
 - All text — input, titles from the file, index data — is rendered as text only (`textContent`), never as HTML.
-- The index is validated before use: an unknown format version is refused, malformed entries are rejected.
-- The repository holds neither the database index nor any player data — only code and logic in md.
+- The index and the catalogue are validated before use: an unknown format version is refused, malformed entries are rejected.
+- Anyone can verify this: in the browser developer tools (F12), the “Network” tab shows during a check only the download of `check-index.json` and, when the list holds games outside the database, `check-catalog.json` — with no player data; the code the page runs is on the “Sources” tab. The check page explains this in the “How to make sure your list never leaves the browser” block.
+- The repository holds neither the database index, nor the catalogue, nor any player data — only code and logic in md.
 
 ---
 
@@ -87,6 +91,7 @@ emp-ua-games-check/
 │   ├── library.ts          # Розбір збереженої сторінки бібліотеки чи бажаного Steam
 │   ├── gameIndex.ts        # Перевірка й читання індексу бази
 │   ├── match.ts            # Зіставлення й категорії
+│   ├── catalog.ts          # Службовий каталог: перевірка, читання й зіставлення (ширша перевірка)
 │   ├── ui.ts               # Інтерфейс інструмента (mountCheck)
 │   ├── strings.ts          # Рядки інтерфейсу двома мовами
 │   └── index.ts            # Публічний інтерфейс пакета
@@ -107,6 +112,7 @@ emp-ua-games-check/
 │   ├── library.ts          # Saved Steam library or wishlist page parsing
 │   ├── gameIndex.ts        # Database index validation and reading
 │   ├── match.ts            # Matching and categories
+│   ├── catalog.ts          # The service catalogue: validation, reading and matching (the wider check)
 │   ├── ui.ts               # The tool interface (mountCheck)
 │   ├── strings.ts          # Interface strings in two languages
 │   └── index.ts            # The package's public interface
@@ -116,9 +122,9 @@ emp-ua-games-check/
 └── LICENSE                 # Project license (GPL v3)
 ```
 
-**UA:** Індекс бази (`/check-index.json`) збирає сайт із тих самих даних і тією самою логікою, що й таблицю бази; сайт підключає цей репозиторій як залежність і викликає `mountCheck`, а вигляд інструмента задає сторінка сайту.
+**UA:** Індекс бази (`/check-index.json`) і службовий каталог (`/check-catalog.json`) збирає сайт із тих самих даних і тією самою логікою, що й таблицю бази; сайт підключає цей репозиторій як залежність і викликає `mountCheck`, а вигляд інструмента задає сторінка сайту.
 
-**EN:** The database index (`/check-index.json`) is built by the site from the same data and with the same logic as the database table; the site uses this repository as a dependency and calls `mountCheck`, while the site page provides the tool's look.
+**EN:** The database index (`/check-index.json`) and the service catalogue (`/check-catalog.json`) are built by the site from the same data and with the same logic as the database table; the site uses this repository as a dependency and calls `mountCheck`, while the site page provides the tool's look.
 
 ```ts
 import { mountCheck } from 'emp-ua-games-check/ui';
@@ -127,6 +133,8 @@ mountCheck(document.getElementById('check-tool')!, {
   lang: 'uk',
   indexUrl: '/check-index.json',
   tableUrl: '/',
+  // Необов'язково: ширша перевірка / Optional: the wider check
+  catalog: { url: '/check-catalog.json', count: 1120, updated: '2026-12-15' },
 });
 ```
 
@@ -137,13 +145,13 @@ mountCheck(document.getElementById('check-tool')!, {
 **UA:**
 
 - **Код:** пишеться за допомогою ШІ-асистента (Claude: Opus) за моїм проєктуванням і тестуванням.
-- **Дані:** базу ігор я збираю й перевіряю сам; як у цьому допомагає ШІ — на сторінці [«Про створення та ШІ»](https://emp-ua.com/about/). Цей репозиторій дані бази лише читає.
+- **Дані:** базу ігор я збираю сам: першоджерела відкриваю й переношу вручну, а ШІ допомагає шукати, що варто перевірити, і формулювати примітки; перевірка джерел і остаточне рішення — мої. Докладніше — у розділі [«База ігор»](https://emp-ua.com/about/#games) на сторінці «Про створення та ШІ». Цей репозиторій дані бази лише читає.
 - **Репозиторій:** лише код і логіка — без індексу бази й без даних гравців.
 
 **EN:**
 
 - **Code:** written with AI assistance (Claude: Opus) under my design and testing.
-- **Data:** I collect and verify the games database myself; how AI helps with that is described on the [How it's made and AI](https://emp-ua.com/en/about/) page. This repository only reads the database.
+- **Data:** I collect the games database myself: I open and transfer the primary sources manually, while AI helps find what is worth checking and word the notes; checking the sources and the final decision are mine. More in the [Games database](https://emp-ua.com/en/about/#games) section of the How it's made and AI page. This repository only reads the database.
 - **Repository:** code and logic only — no database index and no player data.
 
 ---
@@ -174,14 +182,14 @@ mountCheck(document.getElementById('check-tool')!, {
 
 **UA:**
 
-1. Звірка — лише з базою сайту. Ігри поза базою не скануються й не оцінюються; «зв'язків не виявлено» не показується, поки збір даних про гру триває.
+1. Звірка — лише з базою сайту й службовим каталогом. Ігри поза ними не скануються й не оцінюються; ігри каталогу оцінюються лише за розробником і видавцем і показуються окремо; «зв'язків не виявлено» не показується, поки збір даних про гру триває.
 2. Список гравця не залишає його браузер і ніде не зберігається.
 3. Без нечіткого пошуку: краще «немає в базі», ніж хибний збіг.
 4. У репозиторії немає даних бази й даних гравців — лише код і логіка в md.
 
 **EN:**
 
-1. Matching covers the site database only. Games outside it are neither scanned nor assessed; “no ties found” is never shown while data collection on a game continues.
+1. Matching covers the site database and the service catalogue only. Other games are neither scanned nor assessed; catalogue games are assessed by developer and publisher only and shown separately; “no ties found” is never shown while data collection on a game continues.
 2. The player's list never leaves their browser and is stored nowhere.
 3. No fuzzy matching: “not in the database” is better than a false match.
 4. The repository holds no database data and no player data — only code and logic in md.

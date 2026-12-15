@@ -5,7 +5,8 @@
 ### Призначення
 Сторінка на `games.emp-ua.com` звіряє список ігор користувача з базою ігор сайту й показує, які з них мають
 прямі чи ймовірні зв'язки з країною-агресором. Звірка йде **лише з базою сайту** — сторінка прямо вказує кількість
-ігор у базі; ігри поза базою не скануються і не оцінюються.
+ігор у базі; ігри поза базою не скануються. Єдиний виняток — ширша перевірка за службовим каталогом (розділ «Ширша
+перевірка за розробником і видавцем»): ігри каталогу оцінюються лише за їхніми компаніями й показуються окремо.
 
 ### Позиція щодо Steam і Valve
 Інструмент і сторінка — **не реклама Steam**. Steam використовується лише як джерело списку ігор, бо саме там
@@ -26,11 +27,14 @@
 2. **Вхід через Steam** (OpenID) — окремий Worker; див. розділ «Етап 2».
 
 ### Вхідні дані (етап 1)
-- **Вставка**: по рядку — Steam App ID, посилання на сторінку гри в Steam (`/app/<id>`) або назва.
+- **Вставка**: по рядку — Steam App ID, посилання на сторінку гри в Steam (`/app/<id>`) або назва. Рядок, кожна
+  частина якого (через кому, крапку з комою чи пробіл) — App ID або посилання, ділиться на окремі ігри; будь-який інший
+  рядок — одна назва (назви самі містять коми й пробіли: «Papers, Please»).
 - **Файл**: збережена сторінка власної бібліотеки чи списку бажаного в Steam (`steamcommunity.com/my/games/?tab=all`, Ctrl+S →
-  «Веб-сторінка, лише HTML»). Власник бачить свій список і за прихованого профілю. Файл читається в браузері
+  «Веб-сторінка, лише HTML»). Власник, увійшовши у свій акаунт Steam, бачить свій список і за прихованого
+  профілю (без входу прихований профіль його не показує). Файл читається в браузері
   й нікуди не надсилається.
-- Обмеження: вставка — до 20 000 рядків; файл — до 50 МБ (бібліотека з 5000 ігор займає близько 20 МБ).
+- Обмеження: вставка — до 20 000 ігор (рядок зі списком App ID — за кількістю частин); файл — до 50 МБ (бібліотека з 5000 ігор займає близько 20 МБ).
 
 ### Розбір файлу бібліотеки
 Сторінка вбудовує дані в об'єкт `window.SSR`: поле `renderContext.queryData` — JSON-рядок зі станом запитів
@@ -85,10 +89,12 @@
 - Нечіткого (fuzzy) пошуку немає — щоб не було хибних збігів.
 
 ### Безпека сторінки
-- Жодних мережевих запитів, крім завантаження індексу (CSP `connect-src 'self'`).
+- Жодних мережевих запитів, крім завантаження індексу й службового каталогу (CSP `connect-src 'self'`).
 - Увесь введений текст виводиться лише як текст (`textContent`), ніколи як HTML.
 - Нічого не зберігається: ні localStorage, ні cookies, ні аналітики введених даних.
-- На сторінці — коротке пояснення: список не залишає браузер.
+- На сторінці — коротке пояснення: список не залишає браузер; під ним розгортуваний блок «Як переконатися…»:
+  відкритий код цього репозиторію, вкладки «Джерела» й «Мережа» в інструментах розробника (під час перевірки — лише
+  `check-index.json` і, за потреби, `check-catalog.json`, без даних користувача) і політика `connect-src 'self'`.
 
 ### Репозиторій
 Лише код і md-логіка: без конфігів, ключів, згенерованих файлів і самого індексу. Розділ про ШІ — у README; історія версій — у CHANGELOG.md; ліцензія — GNU GPL v3.
@@ -98,11 +104,39 @@
 ### Будова пакета
 - `src/normalize.ts` — нормалізація назв; `src/paste.ts` — розбір вставки; `src/library.ts` — розбір файлу бібліотеки;
   `src/gameIndex.ts` — перевірка й читання індексу (невідома версія формату — помилка, неправильний запис —
-  відкидається); `src/match.ts` — зіставлення й категорії; `src/index.ts` — публічний інтерфейс.
+  відкидається); `src/match.ts` — зіставлення й категорії; `src/catalog.ts` — службовий каталог (перевірка, читання,
+  зіставлення); `src/index.ts` — публічний інтерфейс.
 - `src/ui.ts` (`mountCheck`) і `src/strings.ts` — інтерфейс інструмента: форма вставки, вибір файлу, виведення
   результату; уся розмітка створюється через `textContent`, класи `egc-*`. Вигляд (CSS) задає сторінка сайту.
 - Тести: `npm test` (вбудований `node --test`, Node ≥ 22.18, без залежностей); синтетичний індекс і сторінка
   бібліотеки генеруються в `test/fixtures.ts`.
+
+### Ширша перевірка за розробником і видавцем
+- Службовий каталог — ігри, яких немає в базі, але хоча б один розробник чи видавець яких уже має позицію в базі
+  компаній. Ігри, чиї компанії позиції не мають, до каталогу не потрапляють: каталог не обіцяє, що ці ігри колись
+  увійдуть до бази.
+- Сайт тримає сам каталог (App ID, назва, розробники й видавці як у Steam) у своєму закритому репозиторії, а під час
+  збірки публікує `/check-catalog.json`: позиції компаній рахує та сама функція `resolveRu`, що й для таблиці бази; ігри,
+  що вже є в базі, відкидаються. Формат:
+
+```json
+{ "v": 1, "built": "YYYY-MM-DD", "updated": "YYYY-MM-DD", "count": 1120,
+  "c": [ { "n": "Компанія", "l": "direct", "f": "dev=Компанія" } ],
+  "games": [ { "id": "123", "t": "Назва в Steam", "l": "probable", "d": [0], "p": [1] } ] }
+```
+
+  `c` — компанії (кожна один раз): `n` — назва як у Steam; `l` — рівень зв'язків компанії, лише коли його дозволено
+  показувати (відсутній — «не досліджено»); `f` — фільтр таблиці бази (`dev=…` / `pub=…`), коли компанія є в таблиці.
+  `games`: `l` — рівень гри (найгірший серед її компаній), `d` / `p` — номери розробників і видавців у `c`;
+  `updated` — дата каталогу, `built` — дата збірки.
+- Каталог завантажується лише тоді, коли у списку є ігри поза базою; перевіряється так само, як індекс.
+- Зіставлення — лише для ігор, яких немає в базі: за App ID; за нормалізованою назвою — лише для рядків без App ID.
+- Результат — окремий розділ після категорій бази: вступ (що це за список, скільки в ньому ігор і станом на яку дату,
+  що самі ігри не досліджувались) і блоки за рівнем гри; у рядку — назва (без посилання: гри немає в базі), App ID,
+  розробники й видавці з рівнем кожного; компанія з `f` — посилання на таблицю бази з фільтром. Ігри, яких немає ні в
+  базі, ні в каталозі, — окремим списком без оцінки.
+- Рядок над формою: «Ігор у базі: N (оновлено …). Ще оцінено за відомими розробниками й видавцями: M.» — кількість і
+  дату каталогу сайт передає в `mountCheck` під час збірки.
 
 ### Підключення на сайті
 - `games/src/components/CheckPage.astro` — тексти сторінки, CSP (`meta`, `connect-src 'self'`), стилі `.check-tool`
@@ -115,6 +149,10 @@
 - Правило WAF (rate limiting) на шлях `/api/`; кеш відповіді за SteamID на годину.
 - Коли Steam недоступний — повідомлення з пропозицією скористатися вставкою чи файлом.
 - Перед етапом 2: Steam API Worker адмінки — маршрутом під `/admin/` (захист Cloudflare Access).
+- Лічильник виконаних перевірок — неважливий для роботи, лише статистика: після кожної успішної перевірки сторінка
+  надсилає на `/api/` тільки позначку «перевірку виконано» (без списку, App ID чи SteamID); показується одним тихим рядком
+  («Перевірок виконано: N»). Той самий Worker і ліміти запитів, що й для входу; текст про приватність на сторінці й у
+  README змінюється відповідно.
 
 ### Мова й обсяг виводу
 - Сторінка двомовна від початку: `/` (українська) і `/en/` (англійська), як решта `games.emp-ua.com`.
@@ -126,7 +164,9 @@
 ### Purpose
 A page on `games.emp-ua.com` matches a user's game list against the site's games database and shows which games
 have direct or probable ties to the aggressor state. Matching covers **the site database only** — the page states
-the number of games in it; games outside the database are neither scanned nor assessed.
+the number of games in it; games outside the database are not scanned. The one exception is the wider check by the
+service catalogue (see "Wider check by developer and publisher"): catalogue games are assessed by their companies only
+and shown separately.
 
 ### Position on Steam and Valve
 The tool and the page are **not a promotion of Steam**. Steam serves only as the source of the game list, since
@@ -147,11 +187,14 @@ Consequences for the UI:
 2. **Sign in through Steam** (OpenID) — a separate Worker; see "Stage 2".
 
 ### Input (stage 1)
-- **Paste**: one per line — a Steam App ID, a Steam store link (`/app/<id>`) or a title.
+- **Paste**: one per line — a Steam App ID, a Steam store link (`/app/<id>`) or a title. A line whose every part (split
+  by commas, semicolons or spaces) is an App ID or a link is split into separate games; any other line is one title
+  (titles contain commas and spaces themselves: “Papers, Please”).
 - **File**: a saved page of the account's own Steam library or wishlist (`steamcommunity.com/my/games/?tab=all`, Ctrl+S →
-  "Webpage, HTML only"). The owner sees the list even with a private profile. The file is read in the browser and
+  "Webpage, HTML only"). The owner, signed in to their Steam account, sees the list even with a private
+  profile (without signing in, a private profile does not show it). The file is read in the browser and
   sent nowhere.
-- Limits: paste — up to 20,000 lines; file — up to 50 MB (a 5,000-game library takes about 20 MB).
+- Limits: paste — up to 20,000 games (a line listing App IDs counts by its parts); file — up to 50 MB (a 5,000-game library takes about 20 MB).
 
 ### Library file parsing
 The page embeds its data in the `window.SSR` object: `renderContext.queryData` is a JSON string with the query
@@ -200,10 +243,12 @@ external links**. No links to stores or company pages.
 - No fuzzy search, to avoid false matches.
 
 ### Page security
-- No network requests other than loading the index (CSP `connect-src 'self'`).
+- No network requests other than loading the index and the service catalogue (CSP `connect-src 'self'`).
 - All input is rendered as text only (`textContent`), never as HTML.
 - Nothing is stored: no localStorage, no cookies, no analytics of the input.
-- The page briefly states that the list never leaves the browser.
+- The page briefly states that the list never leaves the browser; below it, a collapsible “How to make sure…” block:
+  this repository's open code, the “Sources” and “Network” tabs of the developer tools (during a check only
+  `check-index.json` and, when needed, `check-catalog.json`, with no user data) and the `connect-src 'self'` policy.
 
 ### Repository
 Code and md logic only: no configs, keys, generated files or the index itself. The AI section lives in the README.
@@ -213,11 +258,29 @@ The site uses the repository as a dependency: a local path for `npm run dev` whi
 ### Package layout
 - `src/normalize.ts` — title normalisation; `src/paste.ts` — paste parsing; `src/library.ts` — library file parsing;
   `src/gameIndex.ts` — index validation and reading (an unknown format version is an error, a malformed entry is
-  rejected); `src/match.ts` — matching and categories; `src/index.ts` — the public interface.
+  rejected); `src/match.ts` — matching and categories; `src/catalog.ts` — the service catalogue (validation, reading,
+  matching); `src/index.ts` — the public interface.
 - `src/ui.ts` (`mountCheck`) and `src/strings.ts` — the tool interface: the paste form, the file picker and the
   result output; all markup is created through `textContent`, with `egc-*` classes. The site page provides the CSS.
 - Tests: `npm test` (built-in `node --test`, Node ≥ 22.18, no dependencies); the synthetic index and library page are
   generated in `test/fixtures.ts`.
+
+### Wider check by developer and publisher
+- The service catalogue holds games that are not in the database but have at least one developer or publisher with a
+  stance in the companies database. Games whose companies have no stance stay out: the catalogue does not promise these
+  games will ever enter the database.
+- The site keeps the catalogue itself (App ID, title, developers and publishers as in Steam) in its private repository
+  and publishes `/check-catalog.json` at build time: company stances come from the same `resolveRu` function as the
+  database table; games already in the database are left out. The format and fields are as in the UA block above.
+- The catalogue is loaded only when the list holds games outside the database; it is validated like the index.
+- Matching covers only games that are not in the database: by App ID; by normalised title only for lines without an App ID.
+- The result is a separate section after the database categories: an introduction (what this list is, how many games it
+  holds and as of which date, and that the games themselves were not researched) and blocks by the game's level; each
+  row holds the title (no link: the game is not in the database), App ID, and the developers and publishers with each
+  one's level; a company with `f` links to the database table filtered by it. Games in neither the database nor the
+  catalogue form a separate list with no assessment.
+- The line above the form: "Games in the database: N (updated …). Also assessed by known developers and publishers: M."
+  — the site passes the catalogue count and date to `mountCheck` at build time.
 
 ### Site wiring
 - `games/src/components/CheckPage.astro` — the page texts, the CSP (`meta`, `connect-src 'self'`), the `.check-tool`
@@ -231,6 +294,10 @@ The site uses the repository as a dependency: a local path for `npm run dev` whi
 - A WAF rate-limiting rule on `/api/`; the response cached per SteamID for an hour.
 - When Steam is unavailable, a message offering the paste or file option.
 - Before stage 2: the admin Steam API Worker moves to a route under `/admin/` (Cloudflare Access protection).
+- A counter of checks performed — not needed for the tool to work, statistics only: after each successful check the page
+  sends to `/api/` only a “check performed” mark (no list, App IDs or SteamID); it is shown as one quiet line
+  (“Checks performed: N”). The same Worker and request limits as for the sign-in; the privacy text on the page and in the
+  README changes accordingly.
 
 ### Language and output scope
 - A bilingual page from the start: `/` (Ukrainian) and `/en/` (English), like the rest of `games.emp-ua.com`.

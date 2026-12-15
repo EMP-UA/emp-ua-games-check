@@ -1,7 +1,25 @@
 # Changelog
 
-Формат базується на [Keep a Changelog](https://keepachangelog.com/uk/1.1.0/). Це перший публічний реліз.
-Based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This is the first public release.
+Формат базується на [Keep a Changelog](https://keepachangelog.com/uk/1.1.0/).
+Based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [1.1.0] - 2026-12-15
+
+### UA: Додано
+- Ширша перевірка за розробником і видавцем: ігри, яких немає в базі, звіряються зі службовим каталогом сайту (`/check-catalog.json`) — іграми, розробник чи видавець яких уже має позицію в базі компаній; окремий розділ результату за рівнями, біля кожної компанії — її рівень або «не досліджено», компанія з таблиці бази — посилання на таблицю з фільтром за нею
+- Перевірка й читання каталогу (`readCatalog`) і зіставлення з ним (`createCatalogMatcher`): за App ID, а для вставлених назв — за назвою; невідома версія формату відхиляється, неправильні записи відкидаються
+- Параметр `catalog` у `mountCheck` (адреса, кількість ігор і дата каталогу): рядок над формою показує кількість ігор каталогу, а сам каталог завантажується лише тоді, коли у списку є ігри поза базою
+- Вставка: App ID і посилання можна писати в один рядок через кому, крапку з комою чи пробіл; рядок із назвою не ділиться (назви самі містять коми й пробіли); ліміт — 20 000 ігор
+- README і PLAN: як самому переконатися, що список не покидає браузер (вкладки «Мережа» й «Джерела» в інструментах розробника, політика `connect-src 'self'`)
+- Тести каталогу й розбору рядка зі списком App ID на синтетичному зразку
+
+### EN: Added
+- The wider check by developer and publisher: games that are not in the database are matched against the site's service catalogue (`/check-catalog.json`) — games whose developer or publisher already has a stance in the companies database; a separate result section by level, every company with its own level or “not researched”, a company from the database table linking to the table filtered by it
+- Catalogue validation and reading (`readCatalog`) and matching against it (`createCatalogMatcher`): by App ID, and for pasted titles by title; an unknown format version is refused, malformed entries are rejected
+- The `catalog` option of `mountCheck` (the catalogue address, game count and date): the line above the form shows the catalogue game count, while the catalogue itself is loaded only when the list holds games outside the database
+- Paste: App IDs and links may share a line, separated by commas, semicolons or spaces; a line with a title is never split (titles contain commas and spaces themselves); the limit is 20,000 games
+- README and PLAN: how to verify for yourself that the list never leaves the browser (the “Network” and “Sources” tabs of the developer tools, the `connect-src 'self'` policy)
+- Tests for the catalogue and for splitting a line listing App IDs, on a synthetic sample
 
 ## [1.0.0] - 2026-12-15
 
