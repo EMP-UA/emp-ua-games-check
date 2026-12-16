@@ -1,13 +1,13 @@
 /**
  * UA: Ширша перевірка: службовий каталог, який сайт games.emp-ua.com публікує як `/check-catalog.json` (формат — у
- *     PLAN.md). Це ігри, яких немає в базі, але хоча б один розробник чи видавець яких уже має позицію в базі компаній. Самі ігри не досліджувались: рівень зв'язків гри — найгірший серед її компаній, а кожна
+ *     LOGIC.md). Це ігри, яких немає в базі, але хоча б один розробник чи видавець яких уже має позицію в базі компаній. Самі ігри не досліджувались: рівень зв'язків гри — найгірший серед її компаній, а кожна
  *     компанія має власний рівень (або позначку «не досліджено»).
  *     Каталог перевіряється перед використанням так само, як індекс бази: невідома версія формату чи неправильна
  *     структура — помилка; запис із неправильним полем відкидається; рядки виводяться лише як текст.
  *     Зіставлення — лише для ігор, яких немає в базі: точний збіг за App ID; за нормалізованою назвою — лише для рядків
  *     без App ID (усі ігри каталогу мають власний App ID, а однакову назву мають різні ігри). Нечіткого пошуку немає.
  * EN: The wider check: the service catalogue that games.emp-ua.com publishes as `/check-catalog.json` (the format is in
- *     PLAN.md). These are games that are not in the database but have at least one developer or publisher with a stance
+ *     LOGIC.md). These are games that are not in the database but have at least one developer or publisher with a stance
  *     in the companies database. The games themselves were not researched: a game's
  *     links level is the worst among its companies, and every company has its own level (or the “not researched” mark).
  *     The catalogue is validated before use just like the database index: an unknown format version or a malformed

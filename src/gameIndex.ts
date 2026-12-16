@@ -1,8 +1,8 @@
 /**
- * UA: Індекс бази ігор, який сайт games.emp-ua.com публікує як `/check-index.json` (формат — у PLAN.md).
+ * UA: Індекс бази ігор, який сайт games.emp-ua.com публікує як `/check-index.json` (формат — у LOGIC.md).
  *     Індекс перевіряється перед використанням: запис із неправильним полем не потрапляє до звірки, а рядки
  *     з індексу на сторінці виводяться лише як текст.
- * EN: The games database index that games.emp-ua.com publishes as `/check-index.json` (the format is in PLAN.md).
+ * EN: The games database index that games.emp-ua.com publishes as `/check-index.json` (the format is in LOGIC.md).
  *     The index is validated before use: an entry with a malformed field is left out of the check, and strings from
  *     the index are only ever rendered as text on the page.
  */

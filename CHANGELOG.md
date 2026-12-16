@@ -3,6 +3,14 @@
 Формат базується на [Keep a Changelog](https://keepachangelog.com/uk/1.1.0/).
 Based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### UA: Змінено
+- Опис логіки й форматів — у `LOGIC.md` (замість `PLAN.md`): як інструмент працює зараз — способи передати список, розбір файлу зі Steam, формати індексу, каталогу й передачі після входу, вхід через Steam, лічильник, безпека
+
+### EN: Changed
+- The logic and formats description lives in `LOGIC.md` (replacing `PLAN.md`): how the tool works now — the ways to provide a list, Steam file parsing, the index, catalogue and handoff formats, the Steam sign-in, the counter, security
+
 ## [1.2.2] - 2026-12-16
 
 ### UA: Виправлено

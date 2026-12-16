@@ -114,7 +114,7 @@ emp-ua-games-check/
 │   └── wrangler.jsonc      # Налаштування Worker (без секретів)
 ├── .github/workflows/      # Тести й реліз за тегом
 ├── test/                   # Тести й генератор синтетичного зразка
-├── PLAN.md                 # Логіка й рішення проєкту
+├── LOGIC.md                # Логіка й формати
 ├── CHANGELOG.md            # Історія версій
 └── LICENSE                 # Ліцензія проєкту (GPL v3)
 ```
@@ -145,7 +145,7 @@ emp-ua-games-check/
 │   └── wrangler.jsonc      # Worker settings (no secrets)
 ├── .github/workflows/      # Tests and the release by tag
 ├── test/                   # Tests and the synthetic sample generator
-├── PLAN.md                 # The project's logic and decisions
+├── LOGIC.md                # Logic and formats
 ├── CHANGELOG.md            # Version history
 └── LICENSE                 # Project license (GPL v3)
 ```
