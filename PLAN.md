@@ -20,7 +20,8 @@
 
 Наслідки для інтерфейсу:
 - жодних посилань на крамницю Steam, реферальних посилань чи закликів купувати;
-- символіка Steam — лише там, де її вимагає сам Steam (офіційна кнопка входу на етапі 2).
+- символіка Steam — лише стандартна кнопка «Sign in through Steam» (етап 2): для сайтів із входом через Steam Valve
+  просить використовувати одну зі своїх кнопок (розділ «Valve Brand and Links» на steamcommunity.com/dev).
 
 ### Етапи
 1. **Вставка й файл** — повністю в браузері, без сервера й без входу.
@@ -195,7 +196,8 @@ the developer Valve on `games.emp-ua.com`).
 
 Consequences for the UI:
 - no Steam store links, referral links or calls to buy;
-- Steam branding only where Steam itself requires it (the official sign-in button at stage 2).
+- Steam branding only as the standard “Sign in through Steam” button (stage 2): Valve asks sites with Steam sign-in to
+  use one of its buttons (the “Valve Brand and Links” section at steamcommunity.com/dev).
 
 ### Stages
 1. **Paste and file** — fully in the browser, no server and no sign-in.
