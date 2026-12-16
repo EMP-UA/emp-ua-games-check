@@ -534,7 +534,7 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
 
   // --- UA: Лічильник перевірок. / EN: The checks counter. ---
   if (options.counter) {
-    fetch(options.counter.url, { credentials: 'omit' })
+    fetch(options.counter.url, { credentials: 'omit', cache: 'no-store' })
       .then(response => (response.ok ? (response.json() as Promise<unknown>) : undefined))
       .then(data => {
         const n = (data as { checks?: unknown } | undefined)?.checks;

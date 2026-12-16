@@ -5,7 +5,8 @@
  *     - `GET /api/steam/callback?lang=uk|en` — повернення зі Steam: перевірка входу (openid.ts), один виклик
  *       `GetOwnedGames` (steam.ts), проміжна сторінка з результатом (handoff.ts);
  *     - `GET /api/steam/handoff.js` — скрипт проміжної сторінки;
- *     - `GET /api/checks` — кількість виконаних перевірок (`{ "checks": N }`, кешується на краю на 5 хвилин);
+ *     - `GET /api/checks` — кількість виконаних перевірок (`{ "checks": N }`): число кешується на краю Cloudflare до
+ *       5 хвилин, а браузер відповідь не кешує (`no-store`), тож відвідувачі бачать одне спільне число;
  *     - `POST /api/checks` — позначка «перевірку виконано» без жодних даних (лише з цього ж сайту).
  *     Приватність: Worker не зберігає ні SteamID, ні список ігор, не ставить cookies і не пише їх у журнали.
  *     Захист ключа: виклик Steam Web API лише після підтвердженого Steam входу; добова межа на весь сайт (`DAILY_LIMIT`,
@@ -18,7 +19,8 @@
  *     - `GET /api/steam/callback?lang=uk|en` — the return from Steam: sign-in verification (openid.ts), one
  *       `GetOwnedGames` call (steam.ts), the intermediate page with the result (handoff.ts);
  *     - `GET /api/steam/handoff.js` — the intermediate page script;
- *     - `GET /api/checks` — the number of checks performed (`{ "checks": N }`, edge-cached for 5 minutes);
+ *     - `GET /api/checks` — the number of checks performed (`{ "checks": N }`): the number is cached at the Cloudflare
+ *       edge for up to 5 minutes, while browsers do not cache the answer (`no-store`), so visitors see one shared number;
  *     - `POST /api/checks` — a “check performed” mark carrying no data (from this same site only).
  *     Privacy: the Worker stores neither the SteamID nor the game list, sets no cookies and never logs them.
  *     Key protection: the Steam Web API is called only after a sign-in confirmed by Steam; a site-wide daily cap
@@ -104,13 +106,15 @@ async function handleChecks(request: Request, env: Env, origin: string, ctx: Exe
     await state(env).addCheck();
     return new Response(null, { status: 204, headers: SECURITY_HEADERS });
   }
+  // UA: Копія для кешу краю має строк життя; відповідь браузерові — завжди `no-store`, щоб браузер не тримав старе число.
+  // EN: The edge-cache copy has a lifetime; the answer to the browser is always `no-store`, so it never keeps a stale number.
   const cache = caches.default;
   const key = new Request(`${origin}/api/checks`);
   const cached = await cache.match(key);
-  if (cached) return cached;
-  const response = json({ checks: await state(env).checks() }, `public, max-age=${CHECKS_CACHE_S}`);
-  ctx.waitUntil(cache.put(key, response.clone()));
-  return response;
+  if (cached) return json(await cached.json());
+  const body = { checks: await state(env).checks() };
+  ctx.waitUntil(cache.put(key, json(body, `public, max-age=${CHECKS_CACHE_S}`)));
+  return json(body);
 }
 
 export default {

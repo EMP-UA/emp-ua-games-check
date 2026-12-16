@@ -30,8 +30,19 @@ import { cleanLine } from './normalize.ts';
 /** UA: Найбільший розмір файлу бібліотеки в байтах. / EN: The maximum library file size in bytes. */
 export const LIBRARY_FILE_SIZE_LIMIT = 50 * 1024 * 1024;
 
-/** UA: Відкривальний тег елемента з даними сторінки. / EN: The opening tag of the page-data element. */
-const DATA_TAG = /<script\b[^>]*\bid\s*=\s*["']?valve-ssr-data["']?[^>]*>/i;
+/** UA: Ідентифікатор елемента з даними сторінки. / EN: The id of the page-data element. */
+const DATA_ID = /valve-ssr-data/gi;
+
+/** UA: Відкривальний тег елемента з даними сторінки (перевіряється лише на вирізаному тегу). / EN: The opening tag of the page-data element (checked on an isolated tag only). */
+const DATA_TAG = /^<script\b[^>]*\bid\s*=\s*["']?valve-ssr-data["']?[^>]*>$/i;
+
+/**
+ * UA: Найбільша довжина відкривального тегу ліворуч і праворуч від ідентифікатора. Пошук іде лише в цьому вікні, тож
+ *     час розбору лінійний за розміром файлу за будь-якого вмісту.
+ * EN: The maximum opening-tag length to the left and right of the id. The search stays within this window, so parsing
+ *     time is linear in the file size whatever the content.
+ */
+const TAG_WINDOW = 4096;
 
 /** UA: Закривальний тег скрипту. / EN: The script closing tag. */
 const SCRIPT_END = /<\/script\s*>/i;
@@ -67,11 +78,31 @@ export type LibraryResult = { ok: true; source: LibrarySource; items: InputItem[
  *     first script closing tag after the opening one.
  */
 function extractDataText(html: string): string | undefined {
-  const open = DATA_TAG.exec(html);
-  if (!open) return undefined;
-  const start = open.index + open[0].length;
+  const start = findDataTagEnd(html);
+  if (start === undefined) return undefined;
   const close = SCRIPT_END.exec(html.slice(start));
   return close ? html.slice(start, start + close.index) : undefined;
+}
+
+/**
+ * UA: Позиція одразу після відкривального тегу елемента з даними. Спершу шукається сам ідентифікатор, далі — межі
+ *     тегу в обмеженому вікні довкола нього, і лише вирізаний тег перевіряється регулярним виразом.
+ * EN: The position right after the opening tag of the page-data element. The id itself is found first, then the tag
+ *     bounds within a limited window around it, and only the isolated tag is checked with the regular expression.
+ */
+function findDataTagEnd(html: string): number | undefined {
+  DATA_ID.lastIndex = 0;
+  for (let m = DATA_ID.exec(html); m; m = DATA_ID.exec(html)) {
+    const at = m.index;
+    const leftFrom = Math.max(0, at - TAG_WINDOW);
+    const openRel = html.slice(leftFrom, at).lastIndexOf('<');
+    const closeRel = html.slice(at, at + TAG_WINDOW).indexOf('>');
+    if (openRel >= 0 && closeRel >= 0) {
+      const end = at + closeRel + 1;
+      if (DATA_TAG.test(html.slice(leftFrom + openRel, end))) return end;
+    }
+  }
+  return undefined;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

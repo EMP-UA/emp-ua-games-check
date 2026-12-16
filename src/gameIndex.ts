@@ -34,7 +34,7 @@ export interface IndexGame {
 }
 
 export interface GameIndex {
-  /** UA: Дата збірки індексу (РРРР-ММ-ДД). / EN: The index build date (YYYY-MM-DD). */
+  /** UA: Дата даних індексу (РРРР-ММ-ДД): найпізніша перевірка позицій у базі. / EN: The index data date (YYYY-MM-DD): the latest stance check in the database. */
   built: string;
   games: IndexGame[];
   /** UA: Записи, відкинуті через неправильні поля. / EN: Entries rejected because of malformed fields. */
@@ -96,7 +96,7 @@ function readEntry(raw: unknown): IndexGame | undefined {
 export function readIndex(json: unknown): GameIndex {
   if (!isRecord(json)) throw new IndexFormatError('The index is not an object.');
   if (json.v !== INDEX_FORMAT_VERSION) throw new IndexFormatError(`Unsupported index format version: ${String(json.v)}.`);
-  if (typeof json.built !== 'string' || !DATE.test(json.built)) throw new IndexFormatError('The index has no build date.');
+  if (typeof json.built !== 'string' || !DATE.test(json.built)) throw new IndexFormatError('The index has no data date.');
   if (!Array.isArray(json.games)) throw new IndexFormatError('The index has no game list.');
 
   const games: IndexGame[] = [];

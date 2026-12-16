@@ -83,3 +83,10 @@ test('a large library is parsed in full / велика бібліотека ро
   assert.ok(r.ok);
   assert.equal(r.items.length, 6000);
 });
+
+test('a crafted file with many unclosed tags is parsed in linear time / спеціально зібраний файл із багатьма незакритими тегами розбирається за лінійний час', () => {
+  const html = ('<script ' + 'a '.repeat(500)).repeat(10_000) + 'valve-ssr-data '.repeat(10_000);
+  const t = performance.now();
+  assert.deepEqual(parseLibraryHtml(html), { ok: false, error: 'no-page-data' });
+  assert.ok(performance.now() - t < 2000, `${Math.round(performance.now() - t)} ms`);
+});

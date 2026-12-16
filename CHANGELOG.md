@@ -3,6 +3,18 @@
 Формат базується на [Keep a Changelog](https://keepachangelog.com/uk/1.1.0/).
 Based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.2.2] - 2026-12-16
+
+### UA: Виправлено
+- Лічильник перевірок: браузер більше не кешує число (`no-store` у відповіді Worker і в запиті сторінки), тож усі відвідувачі бачать одне спільне значення; на краю Cloudflare число кешується до 5 хвилин
+- Дата «оновлено» в рядку про базу — дата даних (найпізніша перевірка позицій ігор і компаній), а не дата збірки сайту; опис поля `built` у PLAN
+- Розбір файлу зі Steam: елемент із даними сторінки шукається за ідентифікатором у вікні довкола нього, тож час розбору лінійний за будь-якого вмісту файлу (спеціально зібраний файл із тисячами незакритих тегів більше не «завішує» вкладку); тест на такий файл
+
+### EN: Fixed
+- The checks counter: the browser no longer caches the number (`no-store` in the Worker's answer and in the page's request), so all visitors see one shared value; the number is cached at the Cloudflare edge for up to 5 minutes
+- The “updated” date in the database line is the data date (the latest stance check of games and companies), not the site build date; the `built` field described in PLAN
+- Steam file parsing: the page-data element is found by its id within a window around it, so parsing time is linear whatever the file content (a crafted file with thousands of unclosed tags no longer freezes the tab); a test for such a file
+
 ## [1.2.1] - 2026-12-15
 
 ### UA: Змінено
