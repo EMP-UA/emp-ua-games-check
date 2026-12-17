@@ -1,6 +1,6 @@
 {
   "name": "emp-ua-games-check",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "private": true,
   "description": "Game-list check against the EMP_UA games database (games.emp-ua.com): matching logic, the in-browser check UI and the Steam sign-in Worker.",
   "type": "module",

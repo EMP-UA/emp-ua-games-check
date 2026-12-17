@@ -21,19 +21,27 @@ import type { InputItem } from './input.ts';
 import { normalizeTitle } from './normalize.ts';
 
 /** UA: Підтримувана версія формату каталогу. / EN: The supported catalogue format version. */
-export const CATALOG_FORMAT_VERSION = 1;
+export const CATALOG_FORMAT_VERSION = 2;
 
 const LINKS_LEVELS: ReadonlySet<string> = new Set<LinksLevel>(['none', 'probable', 'direct']);
 const APP_ID = /^\d{1,10}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** UA: Ідентифікатор запису компанії для `co=`. / EN: A company record id for `co=`. */
+const COMPANY_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** UA: Найбільша довжина текстового поля. / EN: The maximum length of a text field. */
 const TEXT_LIMIT = 500;
 /** UA: Найбільша кількість компаній у ролі для однієї гри. / EN: The maximum number of companies in one role for a game. */
 const ROLE_LIMIT = 50;
 
-/** UA: Фільтр таблиці бази за компанією: `?dev=` чи `?pub=`. / EN: A database-table filter by company: `?dev=` or `?pub=`. */
+/**
+ * UA: Фільтр таблиці бази за компанією: `?dev=` чи `?pub=` — ігри, де компанія є розробником чи видавцем; `?co=` — ігри
+ *     компанії разом із її дочірніми компаніями (за записом у базі компаній), коли сама компанія в таблиці не названа.
+ * EN: A database-table filter by company: `?dev=` or `?pub=` — games where the company is the developer or publisher;
+ *     `?co=` — the games of the company together with its subsidiaries (by its companies-database record), when the
+ *     company itself is not named in the table.
+ */
 export interface CompanyFilter {
-  key: 'dev' | 'pub';
+  key: 'dev' | 'pub' | 'co';
   value: string;
 }
 
@@ -43,7 +51,10 @@ export interface CatalogCompany {
   name: string;
   /** UA: Рівень зв'язків компанії; відсутній — компанію не досліджено. / EN: The company's links level; absent — not researched. */
   links?: LinksLevel;
-  /** UA: Фільтр таблиці бази з іграми цієї компанії, коли вона є в таблиці. / EN: The database-table filter for this company's games, when it is in the table. */
+  /**
+   * UA: Фільтр таблиці бази з іграми цієї компанії чи її дочірніх компаній, коли такі ігри є в таблиці.
+   * EN: The database-table filter for the games of this company or its subsidiaries, when the table holds such games.
+   */
   filter?: CompanyFilter;
 }
 
@@ -56,6 +67,14 @@ export interface CatalogGame {
   links: LinksLevel;
   developers: CatalogCompany[];
   publishers: CatalogCompany[];
+  /**
+   * UA: Компанія гри, через яку рівень підвищено до підтверджених зв'язків: сама вона має ймовірні зв'язки лише як
+   *     власність власника з підтвердженими, а гра вийшла вже після її переходу під цього власника (як у базі ігор).
+   * EN: The game's company through which the level was raised to confirmed ties: the company itself has probable ties only
+   *     as the property of an owner with confirmed ones, and the game came out after it came under that owner (as in the
+   *     games database).
+   */
+  ownerRaised?: CatalogCompany;
 }
 
 export interface GameCatalog {
@@ -86,9 +105,9 @@ function readCompany(raw: unknown): CatalogCompany | undefined {
   if (raw.l !== undefined) company.links = raw.l as LinksLevel;
   if (raw.f !== undefined) {
     if (!isText(raw.f)) return undefined;
-    const m = /^(dev|pub)=(.+)$/s.exec(raw.f);
-    if (!m) return undefined;
-    company.filter = { key: m[1] as 'dev' | 'pub', value: m[2] };
+    const m = /^(dev|pub|co)=(.+)$/s.exec(raw.f);
+    if (!m || (m[1] === 'co' && !COMPANY_ID.test(m[2]))) return undefined;
+    company.filter = { key: m[1] as CompanyFilter['key'], value: m[2] };
   }
   return company;
 }
@@ -146,7 +165,13 @@ function readGame(raw: Record<string, unknown>, companies: (CatalogCompany | und
   const developers = readRole(raw.d, companies);
   const publishers = readRole(raw.p, companies);
   if (!developers || !publishers || developers.length + publishers.length === 0) return undefined;
-  return { appId: raw.id, title: raw.t, links: raw.l as LinksLevel, developers, publishers };
+  const game: CatalogGame = { appId: raw.id, title: raw.t, links: raw.l as LinksLevel, developers, publishers };
+  if (raw.o !== undefined) {
+    const company = Number.isInteger(raw.o) && (raw.o as number) >= 0 ? companies[raw.o as number] : undefined;
+    if (!company || raw.l !== 'direct' || (!developers.includes(company) && !publishers.includes(company))) return undefined;
+    game.ownerRaised = company;
+  }
+  return game;
 }
 
 /** UA: Гра каталогу, знайдена у списку користувача. / EN: A catalogue game found in the user's list. */

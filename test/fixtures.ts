@@ -38,7 +38,7 @@ export const SAMPLE_INDEX = makeIndex([
 
 /** UA: Службовий каталог у форматі `/check-catalog.json`. / EN: A service catalogue in the `/check-catalog.json` format. */
 export function makeCatalog(c: unknown[], games: unknown[], extra: Record<string, unknown> = {}): Record<string, unknown> {
-  return { v: 1, built: '2026-01-02', updated: '2026-01-01', count: games.length, c, games, ...extra };
+  return { v: 2, built: '2026-01-02', updated: '2026-01-01', count: games.length, c, games, ...extra };
 }
 
 /**

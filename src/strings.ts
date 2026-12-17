@@ -123,7 +123,10 @@ const uk = {
     none: 'зв\'язків не виявлено',
   } satisfies Record<LinksLevel, string>,
   companyNotResearched: 'не досліджено',
+  catalogOwnerRaised: (company: string) =>
+    `Підтверджені зв'язки: гра вийшла вже після переходу ${company} під власника з підтвердженими зв'язками (так само, як у базі ігор).`,
   openCompany: 'Відкрити ігри цієї компанії в таблиці бази (нова вкладка)',
+  openCompanyGroup: 'Відкрити в таблиці бази ігри цієї компанії та її дочірніх компаній (нова вкладка)',
   notFoundWiderHeading: (n: string) => `Немає ні в базі, ні в службовому списку: ${n}`,
   notFoundWiderNote: 'Ці ігри не оцінюються.',
 };
@@ -238,7 +241,10 @@ const en: typeof uk = {
     none: 'no ties found',
   },
   companyNotResearched: 'not researched',
+  catalogOwnerRaised: (company: string) =>
+    `Confirmed ties: the game came out after ${company} came under an owner with confirmed ties (the same as in the games database).`,
   openCompany: "Open this company's games in the database table (new tab)",
+  openCompanyGroup: "Open the games of this company and its subsidiaries in the database table (new tab)",
   notFoundWiderHeading: (n: string) => `In neither the database nor the service list: ${n}`,
   notFoundWiderNote: 'These games are not assessed.',
 };

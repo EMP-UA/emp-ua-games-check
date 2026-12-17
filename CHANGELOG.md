@@ -3,12 +3,22 @@
 Формат базується на [Keep a Changelog](https://keepachangelog.com/uk/1.1.0/).
 Based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.3.0] - 2026-12-17
+
+### UA: Додано
+- Ширша перевірка: фільтр компанії `co=` — посилання на ігри таблиці бази, де компанію названо лише через її дочірні компанії (наприклад, власник студії)
+- Ширша перевірка: гра, що вийшла вже після переходу компанії під власника з підтвердженими зв'язками, позначена в каталозі (`o`), і рядок результату пояснює її рівень
 
 ### UA: Змінено
+- Формат службового каталогу — версія 2 (поле `f` може мати вигляд `co=<запис компанії>`); каталог версії 1 не приймається
 - Опис логіки й форматів — у `LOGIC.md` (замість `PLAN.md`): як інструмент працює зараз — способи передати список, розбір файлу зі Steam, формати індексу, каталогу й передачі після входу, вхід через Steam, лічильник, безпека
 
+### EN: Added
+- The wider check: the `co=` company filter — a link to the database-table games where the company appears only through its subsidiaries (for example, a studio's owner)
+- The wider check: a game released after its company came under an owner with confirmed ties is marked in the catalogue (`o`), and the result row explains its level
+
 ### EN: Changed
+- The service catalogue format is version 2 (the `f` field may read `co=<company record>`); a version 1 catalogue is not accepted
 - The logic and formats description lives in `LOGIC.md` (replacing `PLAN.md`): how the tool works now — the ways to provide a list, Steam file parsing, the index, catalogue and handoff formats, the Steam sign-in, the counter, security
 
 ## [1.2.2] - 2026-12-16

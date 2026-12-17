@@ -309,14 +309,19 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
     );
   }
 
-  /** UA: Компанія з ширшої перевірки: назва (посилання на таблицю бази з фільтром, коли компанія там є) і її рівень. / EN: A company from the wider check: its name (a link to the database table filter when the company is there) and its level. */
+  /**
+   * UA: Компанія з ширшої перевірки: назва (посилання на таблицю бази з фільтром, коли там є ігри компанії чи її дочірніх
+   *     компаній) і її рівень.
+   * EN: A company from the wider check: its name (a link to the database table filter when the table holds games of the
+   *     company or its subsidiaries) and its level.
+   */
   function renderCompany(company: CatalogCompany): Node[] {
     const name = company.filter
       ? el(
           'a',
           {
             className: 'egc-company',
-            title: T.openCompany,
+            title: company.filter.key === 'co' ? T.openCompanyGroup : T.openCompany,
             attrs: {
               href: `${options.tableUrl}?${company.filter.key}=${encodeURIComponent(company.filter.value)}`,
               target: '_blank',
@@ -352,6 +357,7 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
       { className: 'egc-game egc-row', attrs: { 'data-sort': game.title } },
       el('div', { className: 'egc-game-head' }, el('span', { className: 'egc-game-title' }, game.title), ...tags),
       el('div', { className: 'egc-game-companies' }, ...line),
+      game.ownerRaised ? el('div', { className: 'egc-game-note' }, T.catalogOwnerRaised(game.ownerRaised.name)) : null,
     );
   }
 

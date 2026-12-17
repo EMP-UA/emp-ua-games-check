@@ -82,14 +82,25 @@ Valve у базі має **підтверджені зв'язки** (`direct`); 
   `/check-catalog.json`:
 
 ```json
-{ "v": 1, "built": "YYYY-MM-DD", "updated": "YYYY-MM-DD", "count": 1120,
-  "c": [ { "n": "Компанія", "l": "direct", "f": "dev=Компанія" } ],
-  "games": [ { "id": "123", "t": "Назва в Steam", "l": "probable", "d": [0], "p": [1] } ] }
+{ "v": 2, "built": "YYYY-MM-DD", "updated": "YYYY-MM-DD", "count": 1118,
+  "c": [ { "n": "Компанія", "l": "direct", "f": "dev=Компанія" }, { "n": "Власник, Inc.", "l": "direct", "f": "co=vlasnyk" } ],
+  "games": [ { "id": "123", "t": "Назва в Steam", "l": "probable", "d": [0], "p": [1] },
+             { "id": "456", "t": "Назва в Steam", "l": "direct", "d": [2], "p": [2], "o": 2 } ] }
 ```
 
 - `c` — компанії (кожна один раз): `n` — назва як у Steam; `l` — рівень зв'язків компанії, лише коли його дозволено
-  показувати (відсутній — «не досліджено»); `f` — фільтр таблиці бази (`dev=…` / `pub=…`), коли компанія є в таблиці.
-- `games`: `l` — рівень гри (найгірший серед її компаній), `d` / `p` — номери розробників і видавців у `c`.
+  показувати (відсутній — «не досліджено»); `f` — фільтр таблиці бази, коли в таблиці є ігри компанії:
+  - `dev=…` / `pub=…` — компанія є розробником чи видавцем гри таблиці (назва — як у таблиці);
+  - `co=…` — ідентифікатор запису компанії в базі компаній, коли самої компанії в таблиці немає, але є ігри її дочірніх
+    компаній: таблиця показує ігри всіх компаній, у ланцюжку материнських компаній яких є цей запис;
+  - `f` відсутнє — у таблиці немає ігор ні самої компанії, ні її дочірніх компаній; сторінка пояснює це окремо.
+- `games`: `l` — рівень гри (найгірший серед її компаній, з урахуванням дати виходу гри, див. нижче), `d` / `p` — номери
+  розробників і видавців у `c`.
+- Дата виходу гри: якщо компанія має ймовірні зв'язки лише тому, що належить власникові з прямими зв'язками, гра, що
+  вийшла в Steam уже після переходу компанії під цього власника, має прямі зв'язки — так само, як у базі ігор (там
+  це рівень самої гри). Рівень підвищується лише тоді, коли дата виходу точно пізніша за дату переходу; інакше
+  лишається рівень компанії. Таку гру позначає `o` — номер цієї компанії в `c`; у рядку результату пояснено, чому гра
+  має підтверджені зв'язки, хоча біля компанії стоять ймовірні.
 - `updated` — дата каталогу, `built` — дата збірки.
 - Каталог завантажується лише тоді, коли у списку є ігри поза базою, і перевіряється так само, як індекс.
 - Зіставлення — лише для ігор, яких немає в базі: за App ID; за нормалізованою назвою — лише для рядків без App ID.
@@ -238,16 +249,25 @@ developer and publisher as plain text, with no external links.
   catalogue as `/check-catalog.json`:
 
 ```json
-{ "v": 1, "built": "YYYY-MM-DD", "updated": "YYYY-MM-DD", "count": 1120,
-  "c": [ { "n": "Company", "l": "direct", "f": "dev=Company" } ],
-  "games": [ { "id": "123", "t": "Title on Steam", "l": "probable", "d": [0], "p": [1] } ] }
+{ "v": 2, "built": "YYYY-MM-DD", "updated": "YYYY-MM-DD", "count": 1118,
+  "c": [ { "n": "Company", "l": "direct", "f": "dev=Company" }, { "n": "Owner, Inc.", "l": "direct", "f": "co=owner" } ],
+  "games": [ { "id": "123", "t": "Title on Steam", "l": "probable", "d": [0], "p": [1] },
+             { "id": "456", "t": "Title on Steam", "l": "direct", "d": [2], "p": [2], "o": 2 } ] }
 ```
 
 - `c` lists companies (each once): `n` is the name as on Steam; `l` is the company's links level, only when it may be
-  shown publicly (absent — “not researched”); `f` is the database table filter (`dev=…` / `pub=…`) when the company is in
-  the table.
-- `games`: `l` is the game's level (the worst among its companies), `d` / `p` are indexes of the developers and
-  publishers in `c`.
+  shown publicly (absent — “not researched”); `f` is the database table filter when the table holds the company's games:
+  - `dev=…` / `pub=…` — the company is the developer or publisher of a table game (the name as in the table);
+  - `co=…` — the company's record id in the companies database, when the company itself is not in the table but games
+    of its subsidiaries are: the table shows the games of every company whose parent chain contains this record;
+  - no `f` — the table holds no games of the company or its subsidiaries; the page explains this separately.
+- `games`: `l` is the game's level (the worst among its companies, taking the game's release date into account, see
+  below), `d` / `p` are indexes of the developers and publishers in `c`.
+- Release date: when a company has probable ties only because it belongs to an owner with confirmed ties, a game
+  released on Steam after the company came under that owner has confirmed ties — as in the games database (where this
+  is the game's own level). The level is raised only when the release date is certainly later than the transfer date;
+  otherwise the company's level stays. Such a game carries `o` — that company's index in `c`; the result row explains why
+  the game has confirmed ties while the company shows probable ones.
 - `updated` is the catalogue date, `built` the build date.
 - The catalogue is loaded only when the list holds games outside the database, and is validated like the index.
 - Matching covers only games that are not in the database: by App ID; by normalised title only for lines without an App

@@ -61,10 +61,44 @@ test('a library game is matched to the catalogue by App ID only / гра біб�
 
 test('a malformed catalogue is refused / неправильний каталог відхиляється', () => {
   assert.throws(() => readCatalog(null), CatalogFormatError);
-  assert.throws(() => readCatalog({ ...SAMPLE_CATALOG, v: 2 }), CatalogFormatError);
+  assert.throws(() => readCatalog({ ...SAMPLE_CATALOG, v: 1 }), CatalogFormatError);
+  assert.throws(() => readCatalog({ ...SAMPLE_CATALOG, v: 3 }), CatalogFormatError);
   assert.throws(() => readCatalog({ ...SAMPLE_CATALOG, updated: 'today' }), CatalogFormatError);
   assert.throws(() => readCatalog({ ...SAMPLE_CATALOG, c: {} }), CatalogFormatError);
   assert.throws(() => readCatalog({ ...SAMPLE_CATALOG, games: {} }), CatalogFormatError);
+});
+
+test('a company filter may name a company record with its subsidiaries / фільтр компанії може вказувати запис компанії з дочірніми', () => {
+  const r = readCatalog(
+    makeCatalog(
+      [{ n: 'Mu Holding, Inc.', l: 'direct', f: 'co=mu-holding' }, { n: 'Bad id', l: 'direct', f: 'co=Mu Holding' }, { n: 'Empty id', f: 'co=' }],
+      [
+        { id: '1', t: 'Mu Quest', l: 'direct', d: [0], p: [0] },
+        { id: '2', t: 'Bad id game', l: 'direct', d: [1], p: [] },
+        { id: '3', t: 'Empty id game', l: 'none', d: [2], p: [] },
+      ],
+    ),
+  );
+  assert.deepEqual(r.games.map(g => g.appId), ['1']);
+  assert.deepEqual(r.games[0].developers, [{ name: 'Mu Holding, Inc.', links: 'direct', filter: { key: 'co', value: 'mu-holding' } }]);
+  assert.equal(r.rejected, 2 + 2);
+});
+
+test('a game raised by its company owner names that company / гра, піднята через власника компанії, називає цю компанію', () => {
+  const r = readCatalog(
+    makeCatalog(
+      [{ n: 'Nu Studio', l: 'probable' }, { n: 'Xi Pub', l: 'none' }],
+      [
+        { id: '1', t: 'Nu Raised', l: 'direct', d: [0], p: [1], o: 0 },
+        { id: '2', t: 'Not direct', l: 'probable', d: [0], p: [1], o: 0 },
+        { id: '3', t: 'Foreign company', l: 'direct', d: [1], p: [1], o: 0 },
+        { id: '4', t: 'Bad index', l: 'direct', d: [0], p: [1], o: 7 },
+      ],
+    ),
+  );
+  assert.deepEqual(r.games.map(g => g.appId), ['1']);
+  assert.deepEqual(r.games[0].ownerRaised, { name: 'Nu Studio', links: 'probable' });
+  assert.equal(r.rejected, 3);
 });
 
 test('malformed catalogue entries are rejected and counted / неправильні записи каталогу відкидаються й рахуються', () => {
