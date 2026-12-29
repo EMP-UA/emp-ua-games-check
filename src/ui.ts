@@ -33,7 +33,7 @@
 import { createCatalogMatcher, readCatalog } from './catalog.ts';
 import type { CatalogCompany, CatalogMatch, CatalogMatcher, CatalogMatchResult } from './catalog.ts';
 import { readIndex } from './gameIndex.ts';
-import type { IndexGame, LinksLevel } from './gameIndex.ts';
+import type { IndexGame } from './gameIndex.ts';
 import type { InputItem } from './input.ts';
 import { LIBRARY_FILE_SIZE_LIMIT, parseLibraryHtml } from './library.ts';
 import { CATEGORIES, createMatcher } from './match.ts';
@@ -335,8 +335,8 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
     return [name, document.createTextNode(` (${level})`)];
   }
 
-  function renderCompanyRole(label: string, companies: CatalogCompany[]): HTMLElement | null {
-    if (!companies.length) return null;
+  function renderCompanyRole(label: string, companies: CatalogCompany[]): HTMLElement {
+    if (!companies.length) return el('span', { className: 'egc-company-role' }, `${label}: ${T.companyNotListed}`);
     const parts: Node[] = [document.createTextNode(`${label}: `)];
     companies.forEach((company, i) => {
       if (i > 0) parts.push(document.createTextNode(', '));
@@ -351,7 +351,7 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
     if (item.byTitle) tags.push(el('span', { className: 'egc-tag egc-tag-title', title: T.tagByTitleTitle }, T.tagByTitle));
     const roles = [renderCompanyRole(T.developer, game.developers), renderCompanyRole(T.publisher, game.publishers)];
     const line: Child[] = [`App ID ${game.appId}`];
-    for (const role of roles) if (role) line.push(' · ', role);
+    for (const role of roles) line.push(' · ', role);
     return el(
       'li',
       { className: 'egc-game egc-row', attrs: { 'data-sort': game.title } },
@@ -361,16 +361,16 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
     );
   }
 
-  function renderCatalogLevel(level: LinksLevel, games: CatalogMatch[]): HTMLElement {
+  function renderCatalogCategory(category: Category, games: CatalogMatch[]): HTMLElement {
     const sorted = [...games].sort((a, b) => collator.compare(a.game.title, b.game.title));
     const block = el(
       'details',
-      { className: `egc-block egc-category egc-wider egc-${level}` },
+      { className: `egc-block egc-category egc-wider egc-${category}` },
       el(
         'summary',
         { className: 'egc-block-head' },
-        el('h3', { className: 'egc-category-title' }, T.catalogBlock(T.categories[level], num(games.length))),
-        el('p', { className: 'egc-category-note' }, T.catalogCategoryNotes[level]),
+        el('h3', { className: 'egc-category-title' }, T.catalogBlock(T.catalogCategories[category], num(games.length))),
+        el('p', { className: 'egc-category-note' }, T.catalogCategoryNotes[category]),
       ),
       el('ul', { className: 'egc-list' }, ...sorted.map(renderCatalogGame)),
     );
@@ -408,9 +408,9 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
           el('p', { className: 'egc-category-note' }, T.catalogNote(num(options.catalog.count), formatDate(options.catalog.updated))),
         ),
       );
-      for (const level of ['direct', 'probable', 'none'] as const) {
-        const games = wider.matched.filter(m => m.game.links === level);
-        if (games.length) parts.push(renderCatalogLevel(level, games));
+      for (const category of CATEGORIES) {
+        const games = wider.matched.filter(m => m.category === category);
+        if (games.length) parts.push(renderCatalogCategory(category, games));
       }
     }
     if (wider) {

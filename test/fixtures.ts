@@ -59,6 +59,7 @@ export const SAMPLE_CATALOG = makeCatalog(
     { id: '2002', t: 'Kappa Tales', l: 'probable', d: [2], p: [1] },
     { id: '2003', t: 'Lambda Garden', l: 'none', d: [2], p: [3] },
     { id: '2008', t: 'Theta Classic', l: 'probable', d: [2], p: [1] },
+    { id: '2010', t: 'Lambda Solo', l: 'none', d: [3], p: [3] },
   ],
 );
 

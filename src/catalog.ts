@@ -1,15 +1,17 @@
 /**
  * UA: Ширша перевірка: службовий каталог, який сайт games.emp-ua.com публікує як `/check-catalog.json` (формат — у
- *     LOGIC.md). Це ігри, яких немає в базі, але хоча б один розробник чи видавець яких уже має позицію в базі компаній. Самі ігри не досліджувались: рівень зв'язків гри — найгірший серед її компаній, а кожна
- *     компанія має власний рівень (або позначку «не досліджено»).
+ *     LOGIC.md). Це ігри, яких немає в базі, але хоча б один розробник чи видавець яких уже має позицію в базі компаній.
+ *     Самі ігри не досліджувались: рівень зв'язків гри — найгірший серед її компаній, а кожна компанія має власний рівень
+ *     (або позначку «не досліджено»). «Не виявлено» показується лише тоді, коли розробник і видавець гри відомі й досліджені всі.
  *     Каталог перевіряється перед використанням так само, як індекс бази: невідома версія формату чи неправильна
  *     структура — помилка; запис із неправильним полем відкидається; рядки виводяться лише як текст.
  *     Зіставлення — лише для ігор, яких немає в базі: точний збіг за App ID; за нормалізованою назвою — лише для рядків
  *     без App ID (усі ігри каталогу мають власний App ID, а однакову назву мають різні ігри). Нечіткого пошуку немає.
  * EN: The wider check: the service catalogue that games.emp-ua.com publishes as `/check-catalog.json` (the format is in
  *     LOGIC.md). These are games that are not in the database but have at least one developer or publisher with a stance
- *     in the companies database. The games themselves were not researched: a game's
- *     links level is the worst among its companies, and every company has its own level (or the “not researched” mark).
+ *     in the companies database. The games themselves were not researched: a game's links level is the worst among its
+ *     companies, and every company has its own level (or the “not researched” mark). “No ties found” is shown only when
+ *     both the developer and the publisher of the game are known and all of them have been researched.
  *     The catalogue is validated before use just like the database index: an unknown format version or a malformed
  *     structure is an error; an entry with a malformed field is rejected; strings are rendered as text only.
  *     Matching covers only games that are not in the database: an exact App ID match; a normalised-title match only for
@@ -18,6 +20,7 @@
  */
 import type { LinksLevel } from './gameIndex.ts';
 import type { InputItem } from './input.ts';
+import type { Category } from './match.ts';
 import { normalizeTitle } from './normalize.ts';
 
 /** UA: Підтримувана версія формату каталогу. / EN: The supported catalogue format version. */
@@ -35,10 +38,11 @@ const ROLE_LIMIT = 50;
 
 /**
  * UA: Фільтр таблиці бази за компанією: `?dev=` чи `?pub=` — ігри, де компанія є розробником чи видавцем; `?co=` — ігри
- *     компанії разом із її дочірніми компаніями (за записом у базі компаній), коли сама компанія в таблиці не названа.
+ *     компанії разом із її дочірніми компаніями (за записом у базі компаній), коли сама компанія в таблиці не названа або
+ *     фільтр однієї ролі не охоплює всіх її ігор.
  * EN: A database-table filter by company: `?dev=` or `?pub=` — games where the company is the developer or publisher;
  *     `?co=` — the games of the company together with its subsidiaries (by its companies-database record), when the
- *     company itself is not named in the table.
+ *     company itself is not named in the table or the filter of one role does not cover all of its games.
  */
 export interface CompanyFilter {
   key: 'dev' | 'pub' | 'co';
@@ -174,9 +178,28 @@ function readGame(raw: Record<string, unknown>, companies: (CatalogCompany | und
   return game;
 }
 
+/**
+ * UA: Категорія гри каталогу:
+ *     `direct` / `probable` — рівень гри: зв'язки вже виявлено, хоч би якими були решта її компаній;
+ *     `pending` — у досліджених компаній зв'язків не виявлено, але не всіх розробників і видавців гри досліджено або
+ *                 розробника чи видавця не вказано в Steam;
+ *     `none` — розробника й видавця вказано, усіх їх досліджено, зв'язків не виявлено.
+ * EN: The category of a catalogue game:
+ *     `direct` / `probable` — the game's level: ties are already found, whatever its other companies are;
+ *     `pending` — no ties found for the researched companies, but not every developer and publisher has been researched,
+ *                 or the developer or publisher is not listed on Steam;
+ *     `none` — the developer and publisher are listed, all of them have been researched, no ties found.
+ */
+export function catalogCategoryOf(game: CatalogGame): Category {
+  if (game.links !== 'none') return game.links;
+  const complete = (companies: CatalogCompany[]) => companies.length > 0 && companies.every(company => company.links);
+  return complete(game.developers) && complete(game.publishers) ? 'none' : 'pending';
+}
+
 /** UA: Гра каталогу, знайдена у списку користувача. / EN: A catalogue game found in the user's list. */
 export interface CatalogMatch {
   game: CatalogGame;
+  category: Category;
   /** UA: Знайдено лише за назвою. / EN: Found by title only. */
   byTitle: boolean;
 }
@@ -186,7 +209,7 @@ export interface CatalogMatchResult {
   matched: CatalogMatch[];
   /** UA: Ігри, яких немає ні в базі, ні в каталозі. / EN: Games that are in neither the database nor the catalogue. */
   notFound: InputItem[];
-  counts: Record<LinksLevel, number>;
+  counts: Record<Category, number>;
 }
 
 export interface CatalogMatcher {
@@ -229,12 +252,13 @@ export function createCatalogMatcher(catalog: GameCatalog): CatalogMatcher {
         notFound.push(item);
       }
 
-      const counts: Record<LinksLevel, number> = { direct: 0, probable: 0, none: 0 };
+      const counts: Record<Category, number> = { direct: 0, probable: 0, pending: 0, none: 0 };
       const matched = [...found.entries()]
         .sort(([a], [b]) => (order.get(a) ?? 0) - (order.get(b) ?? 0))
         .map(([game, byId]): CatalogMatch => {
-          counts[game.links]++;
-          return { game, byTitle: !byId };
+          const category = catalogCategoryOf(game);
+          counts[category]++;
+          return { game, category, byTitle: !byId };
         });
       return { matched, notFound, counts };
     },

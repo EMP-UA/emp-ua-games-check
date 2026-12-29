@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readCatalog, createCatalogMatcher, CatalogFormatError } from '../src/catalog.ts';
+import { readCatalog, createCatalogMatcher, catalogCategoryOf, CatalogFormatError } from '../src/catalog.ts';
 import { readIndex } from '../src/gameIndex.ts';
 import { createMatcher } from '../src/match.ts';
 import { parsePaste } from '../src/paste.ts';
@@ -19,7 +19,7 @@ function wider(text: string) {
 }
 
 test('the catalogue is read in full / каталог читається повністю', () => {
-  assert.equal(catalog.games.length, 4);
+  assert.equal(catalog.games.length, 5);
   assert.equal(catalog.rejected, 0);
   assert.equal(catalog.updated, '2026-01-01');
   const kappa = catalog.games.find(g => g.appId === '2002');
@@ -30,8 +30,20 @@ test('the catalogue is read in full / каталог читається повн
 test('games outside the database are matched by App ID / ігри поза базою зіставляються за App ID', () => {
   const r = wider('2001\n2003\n1001\n9999');
   assert.deepEqual(r.matched.map(m => [m.game.appId, m.byTitle]), [['2001', false], ['2003', false]]);
-  assert.deepEqual(r.counts, { direct: 1, probable: 0, none: 1 });
+  assert.deepEqual(r.counts, { direct: 1, probable: 0, pending: 1, none: 0 });
   assert.deepEqual(r.notFound.map(i => i.label), ['9999']);
+});
+
+test('no ties found only when every company is researched / «не виявлено» лише тоді, коли досліджено всі компанії', () => {
+  const r = wider('2001\n2002\n2003\n2010');
+  assert.deepEqual(r.matched.map(m => [m.game.appId, m.category]), [['2001', 'direct'], ['2002', 'probable'], ['2003', 'pending'], ['2010', 'none']]);
+  assert.deepEqual(r.counts, { direct: 1, probable: 1, pending: 1, none: 1 });
+  const lambda = { name: 'Lambda Pub', links: 'none' as const };
+  const base = { appId: '1', title: 'Rho', links: 'none' as const };
+  assert.equal(catalogCategoryOf({ ...base, developers: [lambda], publishers: [lambda] }), 'none');
+  assert.equal(catalogCategoryOf({ ...base, developers: [lambda], publishers: [] }), 'pending');
+  assert.equal(catalogCategoryOf({ ...base, developers: [], publishers: [lambda] }), 'pending');
+  assert.equal(catalogCategoryOf({ ...base, developers: [lambda, { name: 'Kappa Indie' }], publishers: [lambda] }), 'pending');
 });
 
 test('a pasted title outside the database matches the catalogue / вставлена назва поза базою збігається з каталогом', () => {

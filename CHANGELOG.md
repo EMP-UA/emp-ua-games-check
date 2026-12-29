@@ -3,6 +3,24 @@
 Формат базується на [Keep a Changelog](https://keepachangelog.com/uk/1.1.0/).
 Based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.4.0] - 2026-12-29
+
+### UA: Додано
+- Ширша перевірка: категорія «Досліджено не всі компанії гри» — у досліджених компаній зв'язків не виявлено, але хоч одного розробника чи видавця не досліджено або не вказано в Steam
+- Ширша перевірка: коли розробника чи видавця немає в даних Steam, рядок гри показує «не вказано в Steam»
+
+### UA: Змінено
+- Ширша перевірка: «Зв'язків не виявлено» — лише для ігор, розробника й видавця яких вказано й усіх досліджено; формат каталогу той самий (версія 2)
+- `CatalogMatch` має поле `category`, а `CatalogMatchResult.counts` рахує ігри за категоріями (`catalogCategoryOf`)
+
+### EN: Added
+- The wider check: the “Not all of the game's companies are researched” category — no ties found for the researched companies, but at least one developer or publisher has not been researched or is not listed on Steam
+- The wider check: when the Steam data hold no developer or publisher, the game's row shows “not listed on Steam”
+
+### EN: Changed
+- The wider check: “No ties found” is only for games whose developer and publisher are listed and all researched; the catalogue format is the same (version 2)
+- `CatalogMatch` has a `category` field, and `CatalogMatchResult.counts` counts games by category (`catalogCategoryOf`)
+
 ## [1.3.0] - 2026-12-17
 
 ### UA: Додано

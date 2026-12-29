@@ -88,11 +88,11 @@ Valve у базі має **підтверджені зв'язки** (`direct`); 
              { "id": "456", "t": "Назва в Steam", "l": "direct", "d": [2], "p": [2], "o": 2 } ] }
 ```
 
-- `c` — компанії (кожна один раз): `n` — назва як у Steam; `l` — рівень зв'язків компанії, лише коли його дозволено
+- `c` — компанії (кожна один раз; двічі, якщо для ролей розробника й видавця фільтри різні): `n` — назва як у Steam; `l` — рівень зв'язків компанії, лише коли його дозволено
   показувати (відсутній — «не досліджено»); `f` — фільтр таблиці бази, коли в таблиці є ігри компанії:
-  - `dev=…` / `pub=…` — компанія є розробником чи видавцем гри таблиці (назва — як у таблиці);
+  - `dev=…` / `pub=…` — компанія є розробником чи видавцем гри таблиці (назва — як у Steam; таблиця знає й такі назви);
   - `co=…` — ідентифікатор запису компанії в базі компаній, коли самої компанії в таблиці немає, але є ігри її дочірніх
-    компаній: таблиця показує ігри всіх компаній, у ланцюжку материнських компаній яких є цей запис;
+    компаній, або коли фільтр однієї ролі не охоплює всіх ігор компанії: таблиця показує ігри всіх компаній, у ланцюжку материнських компаній яких є цей запис;
   - `f` відсутнє — у таблиці немає ігор ні самої компанії, ні її дочірніх компаній; сторінка пояснює це окремо.
 - `games`: `l` — рівень гри (найгірший серед її компаній, з урахуванням дати виходу гри, див. нижче), `d` / `p` — номери
   розробників і видавців у `c`.
@@ -104,7 +104,11 @@ Valve у базі має **підтверджені зв'язки** (`direct`); 
 - `updated` — дата каталогу, `built` — дата збірки.
 - Каталог завантажується лише тоді, коли у списку є ігри поза базою, і перевіряється так само, як індекс.
 - Зіставлення — лише для ігор, яких немає в базі: за App ID; за нормалізованою назвою — лише для рядків без App ID.
-- Результат — окремий розділ після категорій бази за рівнем гри; у рядку — назва (без посилання: гри немає в базі),
+- Категорії — ті самі, що в базі: підтверджені зв'язки, ймовірні зв'язки, «Досліджено не всі компанії гри» і «Зв'язків не
+  виявлено». Гра з `l = none` потрапляє до останньої лише тоді, коли в неї вказано й розробника, й видавця і всі вони
+  мають рівень; якщо хоч одна компанія без рівня або `d` чи `p` порожнє — до передостанньої (у рядку — «не вказано в Steam»). Це визначає сам пакет за компаніями гри, окремого поля в каталозі немає.
+  Для ігор із виявленими зв'язками рівень лишається, а недосліджені компанії позначено біля назви.
+- Результат — окремий розділ після категорій бази; у рядку — назва (без посилання: гри немає в базі),
   App ID, розробники й видавці з рівнем кожного. Ігри, яких немає ні в базі, ні в каталозі, — окремим списком без
   оцінки.
 
@@ -255,11 +259,12 @@ developer and publisher as plain text, with no external links.
              { "id": "456", "t": "Title on Steam", "l": "direct", "d": [2], "p": [2], "o": 2 } ] }
 ```
 
-- `c` lists companies (each once): `n` is the name as on Steam; `l` is the company's links level, only when it may be
+- `c` lists companies (each once, or twice when the filters for the developer and publisher roles differ): `n` is the name as on Steam; `l` is the company's links level, only when it may be
   shown publicly (absent — “not researched”); `f` is the database table filter when the table holds the company's games:
-  - `dev=…` / `pub=…` — the company is the developer or publisher of a table game (the name as in the table);
+  - `dev=…` / `pub=…` — the company is the developer or publisher of a table game (the name as on Steam; the table knows
+    such names too);
   - `co=…` — the company's record id in the companies database, when the company itself is not in the table but games
-    of its subsidiaries are: the table shows the games of every company whose parent chain contains this record;
+    of its subsidiaries are, or when the filter of one role does not cover all of the company's games: the table shows the games of every company whose parent chain contains this record;
   - no `f` — the table holds no games of the company or its subsidiaries; the page explains this separately.
 - `games`: `l` is the game's level (the worst among its companies, taking the game's release date into account, see
   below), `d` / `p` are indexes of the developers and publishers in `c`.
@@ -272,7 +277,13 @@ developer and publisher as plain text, with no external links.
 - The catalogue is loaded only when the list holds games outside the database, and is validated like the index.
 - Matching covers only games that are not in the database: by App ID; by normalised title only for lines without an App
   ID.
-- The result is a separate section after the database categories, by game level; each row holds the title (no link: the
+- The categories are the same as in the database: confirmed ties, probable ties, “Not all of the game's companies are
+  researched” and “No ties found”. A game with `l = none` gets into the last one only when both its developer and its
+  publisher are listed and all of them have a level; if any company has none, or `d` or `p` is empty, it goes to the
+  last but one (the row says “not listed on Steam”). The package derives this from the game's
+  companies; the catalogue has no separate field for it. Games with ties found keep their level, and companies not
+  researched are marked next to the name.
+- The result is a separate section after the database categories; each row holds the title (no link: the
   game is not in the database), App ID, and the developers and publishers with each one's level. Games in neither the
   database nor the catalogue form a separate list with no assessment.
 

@@ -34,6 +34,7 @@ export {
 export {
   readCatalog,
   createCatalogMatcher,
+  catalogCategoryOf,
   CatalogFormatError,
   CATALOG_FORMAT_VERSION,
   type CatalogCompany,
