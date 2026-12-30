@@ -1,6 +1,7 @@
 /**
  * UA: Ширша перевірка: службовий каталог, який сайт games.emp-ua.com публікує як `/check-catalog.json` (формат — у
- *     LOGIC.md). Це ігри, яких немає в базі, але хоча б один розробник чи видавець яких уже має позицію в базі компаній.
+ *     LOGIC.md). Це ігри, яких немає в базі, але хоча б один розробник чи видавець яких уже має позицію в базі компаній, і
+ *     ігри з офіційною українською локалізацією, жодної компанії яких ще не досліджено (рівня вони не мають).
  *     Самі ігри не досліджувались: рівень зв'язків гри — найгірший серед її компаній, а кожна компанія має власний рівень
  *     (або позначку «не досліджено»). «Не виявлено» показується лише тоді, коли розробник і видавець гри відомі й досліджені всі.
  *     Каталог перевіряється перед використанням так само, як індекс бази: невідома версія формату чи неправильна
@@ -9,7 +10,8 @@
  *     без App ID (усі ігри каталогу мають власний App ID, а однакову назву мають різні ігри). Нечіткого пошуку немає.
  * EN: The wider check: the service catalogue that games.emp-ua.com publishes as `/check-catalog.json` (the format is in
  *     LOGIC.md). These are games that are not in the database but have at least one developer or publisher with a stance
- *     in the companies database. The games themselves were not researched: a game's links level is the worst among its
+ *     in the companies database, and games with an official Ukrainian localization none of whose companies has been
+ *     researched yet (they have no level). The games themselves were not researched: a game's links level is the worst among its
  *     companies, and every company has its own level (or the “not researched” mark). “No ties found” is shown only when
  *     both the developer and the publisher of the game are known and all of them have been researched.
  *     The catalogue is validated before use just like the database index: an unknown format version or a malformed
@@ -20,6 +22,7 @@
  */
 import type { LinksLevel } from './gameIndex.ts';
 import type { InputItem } from './input.ts';
+import { CATEGORIES } from './match.ts';
 import type { Category } from './match.ts';
 import { normalizeTitle } from './normalize.ts';
 
@@ -67,8 +70,13 @@ export interface CatalogGame {
   appId: string;
   /** UA: Назва, як у Steam. / EN: The title as in Steam. */
   title: string;
-  /** UA: Рівень зв'язків гри — найгірший серед її компаній. / EN: The game's links level — the worst among its companies. */
-  links: LinksLevel;
+  /**
+   * UA: Рівень зв'язків гри — найгірший серед її компаній; відсутній — жодної компанії не досліджено, а в каталозі гра є
+   *     через офіційну українську локалізацію.
+   * EN: The game's links level — the worst among its companies; absent — none of its companies has been researched, and the
+   *     game is in the catalogue for its official Ukrainian localization.
+   */
+  links?: LinksLevel;
   developers: CatalogCompany[];
   publishers: CatalogCompany[];
   /**
@@ -165,11 +173,12 @@ export function readCatalog(json: unknown): GameCatalog {
 
 function readGame(raw: Record<string, unknown>, companies: (CatalogCompany | undefined)[]): CatalogGame | undefined {
   if (typeof raw.id !== 'string' || !APP_ID.test(raw.id) || !isText(raw.t)) return undefined;
-  if (typeof raw.l !== 'string' || !LINKS_LEVELS.has(raw.l)) return undefined;
+  if (raw.l !== undefined && (typeof raw.l !== 'string' || !LINKS_LEVELS.has(raw.l))) return undefined;
   const developers = readRole(raw.d, companies);
   const publishers = readRole(raw.p, companies);
   if (!developers || !publishers || developers.length + publishers.length === 0) return undefined;
-  const game: CatalogGame = { appId: raw.id, title: raw.t, links: raw.l as LinksLevel, developers, publishers };
+  const game: CatalogGame = { appId: raw.id, title: raw.t, developers, publishers };
+  if (raw.l !== undefined) game.links = raw.l as LinksLevel;
   if (raw.o !== undefined) {
     const company = Number.isInteger(raw.o) && (raw.o as number) >= 0 ? companies[raw.o as number] : undefined;
     if (!company || raw.l !== 'direct' || (!developers.includes(company) && !publishers.includes(company))) return undefined;
@@ -179,18 +188,30 @@ function readGame(raw: Record<string, unknown>, companies: (CatalogCompany | und
 }
 
 /**
- * UA: Категорія гри каталогу:
+ * UA: Категорія гри каталогу: категорії бази й `new` — гру не проаналізовано, але вона має офіційну українську.
+ * EN: A catalogue game's category: the database categories and `new` — the game is not analysed but has official Ukrainian.
+ */
+export type CatalogCategory = Category | 'new';
+
+/** UA: Порядок показу. / EN: The display order. */
+export const CATALOG_CATEGORIES: readonly CatalogCategory[] = [...CATEGORIES, 'new'];
+
+/**
+ * UA: Визначає категорію гри каталогу:
  *     `direct` / `probable` — рівень гри: зв'язки вже виявлено, хоч би якими були решта її компаній;
  *     `pending` — у досліджених компаній зв'язків не виявлено, але не всіх розробників і видавців гри досліджено або
  *                 розробника чи видавця не вказано в Steam;
- *     `none` — розробника й видавця вказано, усіх їх досліджено, зв'язків не виявлено.
- * EN: The category of a catalogue game:
+ *     `none` — розробника й видавця вказано, усіх їх досліджено, зв'язків не виявлено;
+ *     `new` — рівня немає.
+ * EN: Determines the category of a catalogue game:
  *     `direct` / `probable` — the game's level: ties are already found, whatever its other companies are;
  *     `pending` — no ties found for the researched companies, but not every developer and publisher has been researched,
  *                 or the developer or publisher is not listed on Steam;
- *     `none` — the developer and publisher are listed, all of them have been researched, no ties found.
+ *     `none` — the developer and publisher are listed, all of them have been researched, no ties found;
+ *     `new` — there is no level.
  */
-export function catalogCategoryOf(game: CatalogGame): Category {
+export function catalogCategoryOf(game: CatalogGame): CatalogCategory {
+  if (!game.links) return 'new';
   if (game.links !== 'none') return game.links;
   const complete = (companies: CatalogCompany[]) => companies.length > 0 && companies.every(company => company.links);
   return complete(game.developers) && complete(game.publishers) ? 'none' : 'pending';
@@ -199,7 +220,7 @@ export function catalogCategoryOf(game: CatalogGame): Category {
 /** UA: Гра каталогу, знайдена у списку користувача. / EN: A catalogue game found in the user's list. */
 export interface CatalogMatch {
   game: CatalogGame;
-  category: Category;
+  category: CatalogCategory;
   /** UA: Знайдено лише за назвою. / EN: Found by title only. */
   byTitle: boolean;
 }
@@ -209,7 +230,7 @@ export interface CatalogMatchResult {
   matched: CatalogMatch[];
   /** UA: Ігри, яких немає ні в базі, ні в каталозі. / EN: Games that are in neither the database nor the catalogue. */
   notFound: InputItem[];
-  counts: Record<Category, number>;
+  counts: Record<CatalogCategory, number>;
 }
 
 export interface CatalogMatcher {
@@ -252,7 +273,7 @@ export function createCatalogMatcher(catalog: GameCatalog): CatalogMatcher {
         notFound.push(item);
       }
 
-      const counts: Record<Category, number> = { direct: 0, probable: 0, pending: 0, none: 0 };
+      const counts: Record<CatalogCategory, number> = { direct: 0, probable: 0, pending: 0, none: 0, new: 0 };
       const matched = [...found.entries()]
         .sort(([a], [b]) => (order.get(a) ?? 0) - (order.get(b) ?? 0))
         .map(([game, byId]): CatalogMatch => {

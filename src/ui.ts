@@ -30,8 +30,8 @@
  *     - the result holds no external links: a game title leads only to its card in the database table, and a company
  *       from the wider check leads to the database table filtered by that company.
  */
-import { createCatalogMatcher, readCatalog } from './catalog.ts';
-import type { CatalogCompany, CatalogMatch, CatalogMatcher, CatalogMatchResult } from './catalog.ts';
+import { CATALOG_CATEGORIES, createCatalogMatcher, readCatalog } from './catalog.ts';
+import type { CatalogCategory, CatalogCompany, CatalogMatch, CatalogMatcher, CatalogMatchResult } from './catalog.ts';
 import { readIndex } from './gameIndex.ts';
 import type { IndexGame } from './gameIndex.ts';
 import type { InputItem } from './input.ts';
@@ -54,11 +54,13 @@ export interface CheckOptions {
   tableUrl: string;
   /**
    * UA: Службовий каталог для ширшої перевірки (див. catalog.ts): адреса на тому самому сайті (напр. `/check-catalog.json`),
-   *     кількість ігор і дата каталогу (РРРР-ММ-ДД) — для рядка над формою. Без цього параметра ширшої перевірки немає.
+   *     кількість оцінених ігор (`count`), кількість ігор без оцінки з офіційною українською (`unassessed`) і дата каталогу
+   *     (РРРР-ММ-ДД) — для пояснень. Без цього параметра ширшої перевірки немає.
    * EN: The service catalogue for the wider check (see catalog.ts): its address on the same site (e.g. `/check-catalog.json`),
-   *     the number of games and the catalogue date (YYYY-MM-DD) — for the line above the form. Without it there is no wider check.
+   *     the number of assessed games (`count`), the number of unassessed games with official Ukrainian (`unassessed`) and
+   *     the catalogue date (YYYY-MM-DD) — for the explanations. Without it there is no wider check.
    */
-  catalog?: { url: string; count: number; updated: string };
+  catalog?: { url: string; count: number; unassessed?: number; updated: string };
   /**
    * UA: Вхід через Steam (Worker сайту, див. worker/): `loginUrl` — адреса входу з мовою (напр. `/api/steam/login?lang=uk`),
    *     `buttonImage` — офіційне зображення кнопки «Sign in through Steam» на тому самому сайті (без нього — текстова
@@ -361,7 +363,7 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
     );
   }
 
-  function renderCatalogCategory(category: Category, games: CatalogMatch[]): HTMLElement {
+  function renderCatalogCategory(category: CatalogCategory, games: CatalogMatch[]): HTMLElement {
     const sorted = [...games].sort((a, b) => collator.compare(a.game.title, b.game.title));
     const block = el(
       'details',
@@ -389,7 +391,10 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
   function render(result: MatchResult, total: number, extraNotes: string[], wider: Wider): void {
     const heading = el('h2', { className: 'egc-result-title', attrs: { tabindex: '-1' } }, T.resultHeading);
     const notes = [T.summary(num(total), num(result.matched.length), num(result.notFound.length)), ...extraNotes];
-    if (wider) notes.push(T.catalogSummary(num(wider.matched.length)));
+    if (wider) {
+      notes.push(T.catalogSummary(num(wider.matched.length - wider.counts.new)));
+      if (wider.counts.new) notes.push(T.catalogNewSummary(num(wider.counts.new)));
+    }
     if (wider === null) notes.push(T.catalogFailed);
     const sections: HTMLElement[] = [];
     for (const category of CATEGORIES) {
@@ -405,10 +410,10 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
           'div',
           { className: 'egc-wider-intro' },
           el('h3', { className: 'egc-wider-title' }, T.catalogHeading),
-          el('p', { className: 'egc-category-note' }, T.catalogNote(num(options.catalog.count), formatDate(options.catalog.updated))),
+          el('p', { className: 'egc-category-note' }, T.catalogNote(num(options.catalog.count), formatDate(options.catalog.updated), options.catalog.unassessed ? num(options.catalog.unassessed) : undefined)),
         ),
       );
-      for (const category of CATEGORIES) {
+      for (const category of CATALOG_CATEGORIES) {
         const games = wider.matched.filter(m => m.category === category);
         if (games.length) parts.push(renderCatalogCategory(category, games));
       }

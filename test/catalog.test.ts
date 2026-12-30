@@ -30,20 +30,30 @@ test('the catalogue is read in full / каталог читається повн
 test('games outside the database are matched by App ID / ігри поза базою зіставляються за App ID', () => {
   const r = wider('2001\n2003\n1001\n9999');
   assert.deepEqual(r.matched.map(m => [m.game.appId, m.byTitle]), [['2001', false], ['2003', false]]);
-  assert.deepEqual(r.counts, { direct: 1, probable: 0, pending: 1, none: 0 });
+  assert.deepEqual(r.counts, { direct: 1, probable: 0, pending: 1, none: 0, new: 0 });
   assert.deepEqual(r.notFound.map(i => i.label), ['9999']);
 });
 
 test('no ties found only when every company is researched / «не виявлено» лише тоді, коли досліджено всі компанії', () => {
   const r = wider('2001\n2002\n2003\n2010');
   assert.deepEqual(r.matched.map(m => [m.game.appId, m.category]), [['2001', 'direct'], ['2002', 'probable'], ['2003', 'pending'], ['2010', 'none']]);
-  assert.deepEqual(r.counts, { direct: 1, probable: 1, pending: 1, none: 1 });
+  assert.deepEqual(r.counts, { direct: 1, probable: 1, pending: 1, none: 1, new: 0 });
   const lambda = { name: 'Lambda Pub', links: 'none' as const };
   const base = { appId: '1', title: 'Rho', links: 'none' as const };
   assert.equal(catalogCategoryOf({ ...base, developers: [lambda], publishers: [lambda] }), 'none');
   assert.equal(catalogCategoryOf({ ...base, developers: [lambda], publishers: [] }), 'pending');
   assert.equal(catalogCategoryOf({ ...base, developers: [], publishers: [lambda] }), 'pending');
   assert.equal(catalogCategoryOf({ ...base, developers: [lambda, { name: 'Kappa Indie' }], publishers: [lambda] }), 'pending');
+});
+
+test('a game with official Ukrainian and no level is not analysed / гра з офіційною українською без рівня — не проаналізовано', () => {
+  const own = createCatalogMatcher(readCatalog(makeCatalog([{ n: 'Kappa Indie' }], [{ id: '3001', t: 'Kappa Garden', d: [0], p: [0] }])));
+  const parsed = parsePaste('3001');
+  assert.ok(parsed.ok);
+  const r = own.match(matcher.match(parsed.items).notFound);
+  assert.deepEqual(r.matched.map(m => [m.game.title, m.game.links, m.category]), [['Kappa Garden', undefined, 'new']]);
+  assert.deepEqual(r.counts, { direct: 0, probable: 0, pending: 0, none: 0, new: 1 });
+  assert.equal(r.notFound.length, 0);
 });
 
 test('a pasted title outside the database matches the catalogue / вставлена назва поза базою збігається з каталогом', () => {

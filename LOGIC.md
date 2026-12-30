@@ -78,14 +78,15 @@ Valve у базі має **підтверджені зв'язки** (`direct`); 
 
 ### Ширша перевірка за розробником і видавцем
 - Службовий каталог — ігри, яких немає в базі, але хоча б один розробник чи видавець яких уже має позицію в базі
-  компаній. Ігри, чиї компанії позиції не мають, до каталогу не потрапляють. Сайт публікує каталог як
+  компаній, і ігри з офіційною українською локалізацією, жодної компанії яких ще не досліджено. Сайт публікує каталог як
   `/check-catalog.json`:
 
 ```json
 { "v": 2, "built": "YYYY-MM-DD", "updated": "YYYY-MM-DD", "count": 1118,
   "c": [ { "n": "Компанія", "l": "direct", "f": "dev=Компанія" }, { "n": "Власник, Inc.", "l": "direct", "f": "co=vlasnyk" } ],
   "games": [ { "id": "123", "t": "Назва в Steam", "l": "probable", "d": [0], "p": [1] },
-             { "id": "456", "t": "Назва в Steam", "l": "direct", "d": [2], "p": [2], "o": 2 } ] }
+             { "id": "456", "t": "Назва в Steam", "l": "direct", "d": [2], "p": [2], "o": 2 },
+             { "id": "789", "t": "Назва в Steam", "d": [3], "p": [3] } ] }
 ```
 
 - `c` — компанії (кожна один раз; двічі, якщо для ролей розробника й видавця фільтри різні): `n` — назва як у Steam; `l` — рівень зв'язків компанії, лише коли його дозволено
@@ -94,7 +95,8 @@ Valve у базі має **підтверджені зв'язки** (`direct`); 
   - `co=…` — ідентифікатор запису компанії в базі компаній, коли самої компанії в таблиці немає, але є ігри її дочірніх
     компаній, або коли фільтр однієї ролі не охоплює всіх ігор компанії: таблиця показує ігри всіх компаній, у ланцюжку материнських компаній яких є цей запис;
   - `f` відсутнє — у таблиці немає ігор ні самої компанії, ні її дочірніх компаній; сторінка пояснює це окремо.
-- `games`: `l` — рівень гри (найгірший серед її компаній, з урахуванням дати виходу гри, див. нижче), `d` / `p` — номери
+- `games`: `l` — рівень гри (найгірший серед її компаній, з урахуванням дати виходу гри, див. нижче);
+  відсутній — гру не проаналізовано, а в каталозі вона є через офіційну українську; `d` / `p` — номери
   розробників і видавців у `c`.
 - Дата виходу гри: якщо компанія має ймовірні зв'язки лише тому, що належить власникові з прямими зв'язками, гра, що
   вийшла в Steam уже після переходу компанії під цього власника, має прямі зв'язки — так само, як у базі ігор (там
@@ -104,7 +106,9 @@ Valve у базі має **підтверджені зв'язки** (`direct`); 
 - `updated` — дата каталогу, `built` — дата збірки.
 - Каталог завантажується лише тоді, коли у списку є ігри поза базою, і перевіряється так само, як індекс.
 - Зіставлення — лише для ігор, яких немає в базі: за App ID; за нормалізованою назвою — лише для рядків без App ID.
-- Категорії — ті самі, що в базі: підтверджені зв'язки, ймовірні зв'язки, «Досліджено не всі компанії гри» і «Зв'язків не
+- Гра без `l` має власну категорію «Є офіційна українська, гру не проаналізовано»: рядок показує її назву замість самого App ID,
+  а висновку про зв'язки немає. Такі ігри рахуються окремо від оцінених (`unassessed` у параметрах `mountCheck`).
+- Решта категорій — ті самі, що в базі: підтверджені зв'язки, ймовірні зв'язки, «Досліджено не всі компанії гри» і «Зв'язків не
   виявлено». Гра з `l = none` потрапляє до останньої лише тоді, коли в неї вказано й розробника, й видавця і всі вони
   мають рівень; якщо хоч одна компанія без рівня або `d` чи `p` порожнє — до передостанньої (у рядку — «не вказано в Steam»). Це визначає сам пакет за компаніями гри, окремого поля в каталозі немає.
   Для ігор із виявленими зв'язками рівень лишається, а недосліджені компанії позначено біля назви.
@@ -249,14 +253,15 @@ developer and publisher as plain text, with no external links.
 
 ### Wider check by developer and publisher
 - The service catalogue holds games that are not in the database but have at least one developer or publisher with a
-  stance in the companies database. Games whose companies have no stance are not included. The site publishes the
-  catalogue as `/check-catalog.json`:
+  stance in the companies database, and games with an official Ukrainian localization none of whose companies has been
+  researched yet. The site publishes the catalogue as `/check-catalog.json`:
 
 ```json
 { "v": 2, "built": "YYYY-MM-DD", "updated": "YYYY-MM-DD", "count": 1118,
   "c": [ { "n": "Company", "l": "direct", "f": "dev=Company" }, { "n": "Owner, Inc.", "l": "direct", "f": "co=owner" } ],
   "games": [ { "id": "123", "t": "Title on Steam", "l": "probable", "d": [0], "p": [1] },
-             { "id": "456", "t": "Title on Steam", "l": "direct", "d": [2], "p": [2], "o": 2 } ] }
+             { "id": "456", "t": "Title on Steam", "l": "direct", "d": [2], "p": [2], "o": 2 },
+             { "id": "789", "t": "Title on Steam", "d": [3], "p": [3] } ] }
 ```
 
 - `c` lists companies (each once, or twice when the filters for the developer and publisher roles differ): `n` is the name as on Steam; `l` is the company's links level, only when it may be
@@ -267,7 +272,7 @@ developer and publisher as plain text, with no external links.
     of its subsidiaries are, or when the filter of one role does not cover all of the company's games: the table shows the games of every company whose parent chain contains this record;
   - no `f` — the table holds no games of the company or its subsidiaries; the page explains this separately.
 - `games`: `l` is the game's level (the worst among its companies, taking the game's release date into account, see
-  below), `d` / `p` are indexes of the developers and publishers in `c`.
+  below); absent — the game is not analysed and is in the catalogue for its official Ukrainian; `d` / `p` are indexes of the developers and publishers in `c`.
 - Release date: when a company has probable ties only because it belongs to an owner with confirmed ties, a game
   released on Steam after the company came under that owner has confirmed ties — as in the games database (where this
   is the game's own level). The level is raised only when the release date is certainly later than the transfer date;
@@ -277,7 +282,10 @@ developer and publisher as plain text, with no external links.
 - The catalogue is loaded only when the list holds games outside the database, and is validated like the index.
 - Matching covers only games that are not in the database: by App ID; by normalised title only for lines without an App
   ID.
-- The categories are the same as in the database: confirmed ties, probable ties, “Not all of the game's companies are
+- A game without `l` has its own category, “Official Ukrainian available, the game is not analysed”: the row shows its title
+  instead of a bare App ID, with no conclusion about ties. Such games are counted separately from the assessed ones
+  (`unassessed` in the `mountCheck` options).
+- The other categories are the same as in the database: confirmed ties, probable ties, “Not all of the game's companies are
   researched” and “No ties found”. A game with `l = none` gets into the last one only when both its developer and its
   publisher are listed and all of them have a level; if any company has none, or `d` or `p` is empty, it goes to the
   last but one (the row says “not listed on Steam”). The package derives this from the game's

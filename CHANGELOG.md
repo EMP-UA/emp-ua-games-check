@@ -3,6 +3,26 @@
 Формат базується на [Keep a Changelog](https://keepachangelog.com/uk/1.1.0/).
 Based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.5.0] - 2026-12-30
+
+### UA: Додано
+- Ширша перевірка: категорія «Є офіційна українська, гру не проаналізовано» — ігри з офіційною українською локалізацією, жодної компанії яких ще не досліджено; рядок показує назву гри й компаній без висновку про зв'язки
+- `mountCheck`: параметр `catalog.unassessed` — кількість таких ігор у каталозі
+- `data/steam-ukrainian-games.json` — відкритий перелік 1600 ігор Steam з офіційною українською (вивантаження 30.12.2026); опис полів — у README
+
+### UA: Змінено
+- Формат каталогу (версія 2): поле `l` гри необов'язкове; версії до 1.5.0 такі записи пропускають
+- `CatalogMatch.category` і `CatalogMatchResult.counts` мають тип `CatalogCategory` (категорії бази й `new`)
+
+### EN: Added
+- The wider check: the “Official Ukrainian available, the game is not analysed” category — games with an official Ukrainian localization none of whose companies has been researched yet; the row shows the titles of the game and its companies with no conclusion about ties
+- `mountCheck`: the `catalog.unassessed` option — the number of such games in the catalogue
+- `data/steam-ukrainian-games.json` — the open list of 1,600 Steam games with official Ukrainian (exported on 30.12.2026); the fields are described in the README
+
+### EN: Changed
+- The catalogue format (version 2): a game's `l` field is optional; versions before 1.5.0 skip such entries
+- `CatalogMatch.category` and `CatalogMatchResult.counts` use the `CatalogCategory` type (the database categories and `new`)
+
 ## [1.4.0] - 2026-12-29
 
 ### UA: Додано

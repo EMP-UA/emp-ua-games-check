@@ -8,6 +8,7 @@
  */
 import type { LinksLevel } from './gameIndex.ts';
 import type { LibraryError, LibrarySource } from './library.ts';
+import type { CatalogCategory } from './catalog.ts';
 import type { Category } from './match.ts';
 import type { SteamHandoffError } from './steamHandoff.ts';
 
@@ -108,22 +109,25 @@ const uk = {
   catalogLoading: 'Виконую ширшу перевірку…',
   catalogFailed: 'Ширшу перевірку за розробником і видавцем зараз виконати не вдалося. Результат за базою — нижче.',
   catalogSummary: (n: string) => `З ігор поза базою оцінено за розробником і видавцем: ${n}.`,
+  catalogNewSummary: (n: string) => `Ще мають офіційну українську, але їх не проаналізовано: ${n}.`,
   catalogHeading: 'Ширша перевірка: ігри поза базою — за розробником і видавцем',
-  catalogNote: (count: string, date: string) =>
-    `Крім бази на сайті, EMP_UA веде службовий список ігор, розробник чи видавець яких уже є в базі компаній (${count} ігор станом на ${date}). Самі ці ігри не досліджувались, тож оцінку тут дано лише за розробником і видавцем — за даними бази про ці компанії.`,
+  catalogNote: (count: string, date: string, unassessed?: string) =>
+    `Крім бази на сайті, EMP_UA веде службовий список ігор, розробник чи видавець яких уже є в базі компаній (${count} ігор станом на ${date}). Самі ці ігри не досліджувались, тож оцінку тут дано лише за розробником і видавцем — за даними бази про ці компанії.${unassessed ? ` У списку є й ігри з офіційною українською, яких ще не проаналізовано (${unassessed}).` : ''}`,
   catalogBlock: (category: string, n: string) => `${category}: ${n}`,
   catalogCategories: {
     direct: 'Підтверджені зв\'язки за розробником і видавцем',
     probable: 'Ймовірні зв\'язки за розробником і видавцем',
     pending: 'Досліджено не всі компанії гри',
     none: 'Зв\'язків не виявлено за розробником і видавцем',
-  } satisfies Record<Category, string>,
+    new: 'Є офіційна українська, гру не проаналізовано',
+  } satisfies Record<CatalogCategory, string>,
   catalogCategoryNotes: {
     direct: 'Розробник чи видавець гри має підтверджені зв\'язки з країною-агресором.',
     probable: 'Дані про зв\'язки розробника чи видавця гри з країною-агресором є, але не підтверджені повністю.',
     pending: 'У досліджених компаній гри зв\'язків з країною-агресором не виявлено, але решту її розробників чи видавців ще не досліджено або не вказано в Steam (це видно в рядку гри), тож висновку про гру немає.',
     none: 'За зібраними даними зв\'язків розробника й видавця гри з країною-агресором не виявлено; саму гру не досліджено.',
-  } satisfies Record<Category, string>,
+    new: 'У Steam для цих ігор заявлено офіційну українську. Жодної їхньої компанії ще не досліджено, тож висновку про зв\'язки з країною-агресором немає.',
+  } satisfies Record<CatalogCategory, string>,
   companyLinks: {
     direct: 'підтверджені зв\'язки',
     probable: 'ймовірні зв\'язки',
@@ -234,21 +238,24 @@ const en: typeof uk = {
   catalogLoading: 'Running the wider check…',
   catalogFailed: 'The wider check by developer and publisher could not be run right now. The result against the database is below.',
   catalogSummary: (n: string) => `Of the games outside the database, assessed by developer and publisher: ${n}.`,
+  catalogNewSummary: (n: string) => `Also with official Ukrainian, but not analysed: ${n}.`,
   catalogHeading: 'Wider check: games outside the database — by developer and publisher',
-  catalogNote: (count: string, date: string) =>
-    `Besides the database on the site, EMP_UA keeps a service list of games whose developer or publisher is already in the companies database (${count} games as of ${date}). These games themselves were not researched, so the assessment here comes from the developer and publisher only — from the database data on these companies.`,
+  catalogNote: (count: string, date: string, unassessed?: string) =>
+    `Besides the database on the site, EMP_UA keeps a service list of games whose developer or publisher is already in the companies database (${count} games as of ${date}). These games themselves were not researched, so the assessment here comes from the developer and publisher only — from the database data on these companies.${unassessed ? ` The list also holds games with official Ukrainian that have not been analysed yet (${unassessed}).` : ''}`,
   catalogBlock: (category: string, n: string) => `${category}: ${n}`,
   catalogCategories: {
     direct: 'Confirmed ties by developer and publisher',
     probable: 'Probable ties by developer and publisher',
     pending: 'Not all of the game\'s companies are researched',
     none: 'No ties found by developer and publisher',
+    new: 'Official Ukrainian available, the game is not analysed',
   },
   catalogCategoryNotes: {
     direct: "The game's developer or publisher has confirmed ties to the aggressor state.",
     probable: "There are data on ties of the game's developer or publisher to the aggressor state, but they are not fully confirmed.",
     pending: "No ties to the aggressor state were found for the game's researched companies, but its other developers or publishers have not been researched yet or are not listed on Steam (the game's row shows this), so there is no conclusion about the game.",
     none: "According to the data collected, no ties of the game's developer and publisher to the aggressor state were found; the game itself was not researched.",
+    new: 'Official Ukrainian is declared for these games on Steam. None of their companies has been researched yet, so there is no conclusion about ties to the aggressor state.',
   },
   companyLinks: {
     direct: 'confirmed ties',
