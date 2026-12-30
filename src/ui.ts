@@ -566,7 +566,7 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
       matcher = createMatcher(index);
       const date = formatDate(index.built);
       indexInfo.textContent = options.catalog
-        ? T.indexReadyCatalog(num(index.games.length), date, num(options.catalog.count))
+        ? T.indexReadyCatalog(num(index.games.length), date, num(options.catalog.count), options.catalog.unassessed ? num(options.catalog.unassessed) : undefined)
         : T.indexReady(num(index.games.length), date);
       setBusy(false);
       if (steamHandoff) void checkSteamHandoff(matcher, steamHandoff);

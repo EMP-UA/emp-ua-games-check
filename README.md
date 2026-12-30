@@ -90,7 +90,7 @@
 
 Файл / File: [`data/steam-ukrainian-games.json`](data/steam-ukrainian-games.json)
 
-**UA:** Ігри Steam, для яких на сторінці крамниці заявлено українську, — той самий перелік, що на сторінці [«Офіційно українською»](https://games.emp-ua.com/ukrainian/). Це вивантаження на дату `exported`: ігри, які мають щонайменше `min_ukrainian_reviews` рецензій українською, без програм. Назви полів — як у відповідях Steam, де такі поля там є.
+**UA:** Ігри Steam, для яких на сторінці крамниці заявлено українську, — той самий перелік, що на сторінці [«Офіційно українською»](https://games.emp-ua.com/ukrainian/). Це вивантаження на дату `exported`: ігри, які мають щонайменше `min_ukrainian_reviews` рецензій українською (0 — також ігри без таких рецензій), без програм. Назви полів — як у відповідях Steam, де такі поля там є.
 
 | Поле | Зміст |
 | --- | --- |
@@ -108,7 +108,7 @@
 - Ігри не відібрано за змістом, тож серед них є й ігри для дорослих.
 - Дані подано «як є», їхнє джерело — Steam. Ліцензія GPL v3 стосується коду, а не цих даних; проєкт не пов'язаний із Valve.
 
-**EN:** Steam games whose store page declares Ukrainian — the same list as on the [Officially in Ukrainian](https://games.emp-ua.com/en/ukrainian/) page. This is an export as of the `exported` date: games with at least `min_ukrainian_reviews` reviews in Ukrainian, without software. The field names are Steam's where Steam has such fields.
+**EN:** Steam games whose store page declares Ukrainian — the same list as on the [Officially in Ukrainian](https://games.emp-ua.com/en/ukrainian/) page. This is an export as of the `exported` date: games with at least `min_ukrainian_reviews` reviews in Ukrainian (0 — games with no such reviews as well), without software. The field names are Steam's where Steam has such fields.
 
 | Field | Content |
 | --- | --- |

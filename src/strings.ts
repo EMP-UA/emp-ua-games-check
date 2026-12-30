@@ -18,8 +18,8 @@ const uk = {
   locale: 'uk-UA',
   indexLoading: 'Завантажую базу…',
   indexReady: (count: string, date: string) => `Ігор у базі: ${count} (оновлено ${date}). Ігри поза базою не оцінюються.`,
-  indexReadyCatalog: (count: string, date: string, catalogCount: string) =>
-    `Ігор у базі: ${count} (оновлено ${date}). Ще оцінено за відомими розробниками й видавцями: ${catalogCount}. Решта ігор поза базою не оцінюється.`,
+  indexReadyCatalog: (count: string, date: string, catalogCount: string, unassessed?: string) =>
+    `Ігор у базі: ${count} (оновлено ${date}). Ще оцінено за відомими розробниками й видавцями: ${catalogCount}.${unassessed ? ` Мають у Steam офіційну українську, але ще не проаналізовані: ${unassessed} — у результаті вони стоять окремим блоком, з назвами, але без висновку про зв'язки.` : ''} Решта ігор поза базою не оцінюється.`,
   indexFailed: 'Не вдалося завантажити базу. Оновіть сторінку трохи згодом.',
   pasteHeading: 'Вставити список',
   pasteHint: (limit: string) =>
@@ -147,8 +147,8 @@ const en: typeof uk = {
   locale: 'en-GB',
   indexLoading: 'Loading the database…',
   indexReady: (count: string, date: string) => `Games in the database: ${count} (updated ${date}). Games outside it are not assessed.`,
-  indexReadyCatalog: (count: string, date: string, catalogCount: string) =>
-    `Games in the database: ${count} (updated ${date}). Also assessed by known developers and publishers: ${catalogCount}. Other games outside the database are not assessed.`,
+  indexReadyCatalog: (count: string, date: string, catalogCount: string, unassessed?: string) =>
+    `Games in the database: ${count} (updated ${date}). Also assessed by known developers and publishers: ${catalogCount}.${unassessed ? ` With official Ukrainian on Steam but not analysed yet: ${unassessed} — in the result they form a separate block, shown by title but with no conclusion about ties.` : ''} Other games outside the database are not assessed.`,
   indexFailed: 'Could not load the database. Please reload the page a little later.',
   pasteHeading: 'Paste a list',
   pasteHint: (limit: string) =>

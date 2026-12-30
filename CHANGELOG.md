@@ -3,6 +3,16 @@
 Формат базується на [Keep a Changelog](https://keepachangelog.com/uk/1.1.0/).
 Based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.5.1] - 2026-12-30
+
+### UA: Змінено
+- `data/steam-ukrainian-games.json` — 11 102 гри Steam з офіційною українською замість 1600: також ігри, які мають 1–4 рецензії українською або не мають жодної (`min_ukrainian_reviews` — 0); склад полів той самий
+- Рядок над формою називає й кількість ігор з офіційною українською, яких ще не проаналізовано, і пояснює, що в результаті вони стоять окремим блоком із назвами
+
+### EN: Changed
+- `data/steam-ukrainian-games.json` — 11,102 Steam games with official Ukrainian instead of 1,600: games with 1–4 Ukrainian reviews or none at all are included as well (`min_ukrainian_reviews` is 0); the fields are the same
+- The line above the form also gives the number of games with official Ukrainian that have not been analysed yet and explains that the result shows them by title in a separate block
+
 ## [1.5.0] - 2026-12-30
 
 ### UA: Додано

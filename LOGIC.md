@@ -107,7 +107,8 @@ Valve у базі має **підтверджені зв'язки** (`direct`); 
 - Каталог завантажується лише тоді, коли у списку є ігри поза базою, і перевіряється так само, як індекс.
 - Зіставлення — лише для ігор, яких немає в базі: за App ID; за нормалізованою назвою — лише для рядків без App ID.
 - Гра без `l` має власну категорію «Є офіційна українська, гру не проаналізовано»: рядок показує її назву замість самого App ID,
-  а висновку про зв'язки немає. Такі ігри рахуються окремо від оцінених (`unassessed` у параметрах `mountCheck`).
+  а висновку про зв'язки немає. Такі ігри рахуються окремо від оцінених (`unassessed` у параметрах `mountCheck`);
+  їхня кількість і пояснення стоять у рядку над формою.
 - Решта категорій — ті самі, що в базі: підтверджені зв'язки, ймовірні зв'язки, «Досліджено не всі компанії гри» і «Зв'язків не
   виявлено». Гра з `l = none` потрапляє до останньої лише тоді, коли в неї вказано й розробника, й видавця і всі вони
   мають рівень; якщо хоч одна компанія без рівня або `d` чи `p` порожнє — до передостанньої (у рядку — «не вказано в Steam»). Це визначає сам пакет за компаніями гри, окремого поля в каталозі немає.
@@ -284,7 +285,7 @@ developer and publisher as plain text, with no external links.
   ID.
 - A game without `l` has its own category, “Official Ukrainian available, the game is not analysed”: the row shows its title
   instead of a bare App ID, with no conclusion about ties. Such games are counted separately from the assessed ones
-  (`unassessed` in the `mountCheck` options).
+  (`unassessed` in the `mountCheck` options); their number and an explanation are in the line above the form.
 - The other categories are the same as in the database: confirmed ties, probable ties, “Not all of the game's companies are
   researched” and “No ties found”. A game with `l = none` gets into the last one only when both its developer and its
   publisher are listed and all of them have a level; if any company has none, or `d` or `p` is empty, it goes to the
