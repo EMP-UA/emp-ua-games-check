@@ -103,6 +103,7 @@
 | `ukrainian_reviews` | рецензії українською від усіх власників гри; перелік мов на сторінці Steam рахує лише покупки в Steam, тож там число може бути меншим |
 | `collected` | дата збору (РРРР-ММ-ДД) |
 
+- Перелік охоплює не всі такі ігри: їх відібрано за відкритим набором [Steam Games Dataset](https://huggingface.co/datasets/FronkonGames/steam-games-dataset) від FronkonGames (CC BY 4.0), а дані про кожну гру запитано в самого Steam. Найновіших ігор і тих, де українську додали нещодавно, тут може не бути.
 - Українську вказує на сторінці гри розробник або видавець; хто робив переклад і якої він якості, з даних не видно.
 - Рівнів зв'язків із країною-агресором у файлі немає: вони є на сайті.
 - Ігри не відібрано за змістом, тож серед них є й ігри для дорослих.
@@ -121,6 +122,7 @@
 | `ukrainian_reviews` | reviews in Ukrainian by all owners of the game; the language list on the Steam page counts only purchases made on Steam, so its number may be smaller |
 | `collected` | the collection date (YYYY-MM-DD) |
 
+- The list does not cover all such games: they were selected by the open [Steam Games Dataset](https://huggingface.co/datasets/FronkonGames/steam-games-dataset) by FronkonGames (CC BY 4.0), and the data on each of them were requested from Steam itself. The newest games and those that got Ukrainian recently may be missing.
 - Ukrainian is declared on the game's page by its developer or publisher; the data do not show who made the translation or how good it is.
 - The file holds no levels of ties to the aggressor state: they are on the site.
 - The games are not selected by content, so adult games are among them.
