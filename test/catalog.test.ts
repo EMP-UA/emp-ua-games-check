@@ -56,6 +56,20 @@ test('a game with official Ukrainian and no level is not analysed / гра з о
   assert.equal(r.notFound.length, 0);
 });
 
+test('a catalogue game is found by its Ukrainian title too / гра каталогу знаходиться й за українською назвою', () => {
+  const read = readCatalog(makeCatalog([{ n: 'Kappa Indie' }], [
+    { id: '3001', t: 'Kappa Garden', n: 'Сад Каппи', d: [0], p: [0] },
+    { id: '3002', t: 'Rho', n: 5, d: [0], p: [0] },
+  ]));
+  assert.equal(read.games[0].titleUk, 'Сад Каппи');
+  assert.equal(read.rejected, 1);
+  const parsed = parsePaste('сад каппи\nKappa Garden');
+  assert.ok(parsed.ok);
+  const r = createCatalogMatcher(read).match(matcher.match(parsed.items).notFound);
+  assert.deepEqual(r.matched.map(m => [m.game.appId, m.byTitle]), [['3001', true]]);
+  assert.equal(r.notFound.length, 0);
+});
+
 test('a pasted title outside the database matches the catalogue / вставлена назва поза базою збігається з каталогом', () => {
   const r = wider('omega strike\nKappa Tales™');
   assert.deepEqual(r.matched.map(m => [m.game.appId, m.byTitle]), [['2001', true], ['2002', true]]);

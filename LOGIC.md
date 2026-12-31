@@ -86,7 +86,7 @@ Valve у базі має **підтверджені зв'язки** (`direct`); 
   "c": [ { "n": "Компанія", "l": "direct", "f": "dev=Компанія" }, { "n": "Власник, Inc.", "l": "direct", "f": "co=vlasnyk" } ],
   "games": [ { "id": "123", "t": "Назва в Steam", "l": "probable", "d": [0], "p": [1] },
              { "id": "456", "t": "Назва в Steam", "l": "direct", "d": [2], "p": [2], "o": 2 },
-             { "id": "789", "t": "Назва в Steam", "d": [3], "p": [3] } ] }
+             { "id": "789", "t": "Назва в Steam", "n": "Українська назва", "d": [3], "p": [3] } ] }
 ```
 
 - `c` — компанії (кожна один раз; двічі, якщо для ролей розробника й видавця фільтри різні): `n` — назва як у Steam; `l` — рівень зв'язків компанії, лише коли його дозволено
@@ -98,6 +98,7 @@ Valve у базі має **підтверджені зв'язки** (`direct`); 
 - `games`: `l` — рівень гри (найгірший серед її компаній, з урахуванням дати виходу гри, див. нижче);
   відсутній — гру не проаналізовано, а в каталозі вона є через офіційну українську; `d` / `p` — номери
   розробників і видавців у `c`.
+  `n` — українська назва в Steam, коли вона є: пошук за назвою знаходить гру за будь-якою з двох, а рядок показує обидві.
 - Дата виходу гри: якщо компанія має ймовірні зв'язки лише тому, що належить власникові з прямими зв'язками, гра, що
   вийшла в Steam уже після переходу компанії під цього власника, має прямі зв'язки — так само, як у базі ігор (там
   це рівень самої гри). Рівень підвищується лише тоді, коли дата виходу точно пізніша за дату переходу; інакше
@@ -262,7 +263,7 @@ developer and publisher as plain text, with no external links.
   "c": [ { "n": "Company", "l": "direct", "f": "dev=Company" }, { "n": "Owner, Inc.", "l": "direct", "f": "co=owner" } ],
   "games": [ { "id": "123", "t": "Title on Steam", "l": "probable", "d": [0], "p": [1] },
              { "id": "456", "t": "Title on Steam", "l": "direct", "d": [2], "p": [2], "o": 2 },
-             { "id": "789", "t": "Title on Steam", "d": [3], "p": [3] } ] }
+             { "id": "789", "t": "Title on Steam", "n": "Ukrainian title", "d": [3], "p": [3] } ] }
 ```
 
 - `c` lists companies (each once, or twice when the filters for the developer and publisher roles differ): `n` is the name as on Steam; `l` is the company's links level, only when it may be
@@ -274,6 +275,7 @@ developer and publisher as plain text, with no external links.
   - no `f` — the table holds no games of the company or its subsidiaries; the page explains this separately.
 - `games`: `l` is the game's level (the worst among its companies, taking the game's release date into account, see
   below); absent — the game is not analysed and is in the catalogue for its official Ukrainian; `d` / `p` are indexes of the developers and publishers in `c`.
+  `n` is the Ukrainian title on Steam, when there is one: a title lookup finds the game by either of the two, and the row shows both.
 - Release date: when a company has probable ties only because it belongs to an owner with confirmed ties, a game
   released on Steam after the company came under that owner has confirmed ties — as in the games database (where this
   is the game's own level). The level is raised only when the release date is certainly later than the transfer date;

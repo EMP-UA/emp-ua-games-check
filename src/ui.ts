@@ -347,8 +347,17 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
     return el('span', { className: 'egc-company-role' }, ...parts);
   }
 
+  /**
+   * UA: Назви гри каталогу: мовою сторінки — основна, інша — під нею. / EN: A catalogue game's titles: the one in the page
+   *     language is the main one, the other goes below it.
+   */
+  function catalogTitles(game: CatalogMatch['game']): { main: string; other?: string } {
+    return options.lang === 'uk' && game.titleUk ? { main: game.titleUk, other: game.title } : { main: game.title, other: game.titleUk };
+  }
+
   function renderCatalogGame(item: CatalogMatch): HTMLLIElement {
     const { game } = item;
+    const titles = catalogTitles(game);
     const tags: HTMLElement[] = [];
     if (item.byTitle) tags.push(el('span', { className: 'egc-tag egc-tag-title', title: T.tagByTitleTitle }, T.tagByTitle));
     const roles = [renderCompanyRole(T.developer, game.developers), renderCompanyRole(T.publisher, game.publishers)];
@@ -356,15 +365,16 @@ export function mountCheck(root: HTMLElement, options: CheckOptions): void {
     for (const role of roles) line.push(' · ', role);
     return el(
       'li',
-      { className: 'egc-game egc-row', attrs: { 'data-sort': game.title } },
-      el('div', { className: 'egc-game-head' }, el('span', { className: 'egc-game-title' }, game.title), ...tags),
+      { className: 'egc-game egc-row', attrs: { 'data-sort': titles.main } },
+      el('div', { className: 'egc-game-head' }, el('span', { className: 'egc-game-title' }, titles.main), ...tags),
+      titles.other ? el('div', { className: 'egc-game-alt' }, titles.other) : null,
       el('div', { className: 'egc-game-companies' }, ...line),
       game.ownerRaised ? el('div', { className: 'egc-game-note' }, T.catalogOwnerRaised(game.ownerRaised.name)) : null,
     );
   }
 
   function renderCatalogCategory(category: CatalogCategory, games: CatalogMatch[]): HTMLElement {
-    const sorted = [...games].sort((a, b) => collator.compare(a.game.title, b.game.title));
+    const sorted = [...games].sort((a, b) => collator.compare(catalogTitles(a.game).main, catalogTitles(b.game).main));
     const block = el(
       'details',
       { className: `egc-block egc-category egc-wider egc-${category}` },

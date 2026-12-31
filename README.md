@@ -95,6 +95,7 @@
 | Поле | Зміст |
 | --- | --- |
 | `steam_appid`, `name` | App ID і назва в Steam |
+| `name_ukrainian` | українська назва в Steam; поля немає, коли крамниця її не має |
 | `release_date` | дата виходу в Steam (РРРР-ММ-ДД) |
 | `developers`, `publishers` | розробники й видавці, як у Steam |
 | `genres` | жанри Steam |
@@ -114,6 +115,7 @@
 | Field | Content |
 | --- | --- |
 | `steam_appid`, `name` | the App ID and the title on Steam |
+| `name_ukrainian` | the Ukrainian title on Steam; no field when the store has none |
 | `release_date` | the Steam release date (YYYY-MM-DD) |
 | `developers`, `publishers` | developers and publishers as on Steam |
 | `genres` | Steam genres |

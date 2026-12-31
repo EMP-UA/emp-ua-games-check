@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const file = JSON.parse(readFileSync(new URL('../data/steam-ukrainian-games.json', import.meta.url), 'utf8')) as Record<string, unknown>;
 const games = file.games as Record<string, unknown>[];
-const FIELDS = ['steam_appid', 'name', 'release_date', 'developers', 'publishers', 'genres', 'ukrainian', 'is_free', 'ukrainian_reviews', 'collected'];
+const FIELDS = ['steam_appid', 'name', 'name_ukrainian', 'release_date', 'developers', 'publishers', 'genres', 'ukrainian', 'is_free', 'ukrainian_reviews', 'collected'];
 
 test('the open data file is consistent / файл відкритих даних узгоджений', () => {
   assert.equal(file.source, 'Steam');
@@ -18,6 +18,11 @@ test('every game has only the documented fields / кожна гра має ли�
   for (const game of games) {
     assert.ok(Object.keys(game).every(key => FIELDS.includes(key)), JSON.stringify(game));
     assert.ok(Number.isInteger(game.steam_appid) && typeof game.name === 'string' && game.name.length > 0);
+    if ('name_ukrainian' in game) {
+      assert.match(String(game.name_ukrainian), /[А-ЩЬЮЯҐЄІЇа-щьюяґєії]/);
+      assert.doesNotMatch(String(game.name_ukrainian), /[ЁЪЫЭёъыэ]/);
+      assert.notEqual(game.name_ukrainian, game.name);
+    }
     assert.ok(game.ukrainian === 'audio' || game.ukrainian === 'text');
     assert.equal(typeof game.is_free, 'boolean');
     assert.ok(Number.isInteger(game.ukrainian_reviews) && (game.ukrainian_reviews as number) >= minimum);

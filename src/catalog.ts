@@ -7,7 +7,8 @@
  *     Каталог перевіряється перед використанням так само, як індекс бази: невідома версія формату чи неправильна
  *     структура — помилка; запис із неправильним полем відкидається; рядки виводяться лише як текст.
  *     Зіставлення — лише для ігор, яких немає в базі: точний збіг за App ID; за нормалізованою назвою — лише для рядків
- *     без App ID (усі ігри каталогу мають власний App ID, а однакову назву мають різні ігри). Нечіткого пошуку немає.
+ *     без App ID (усі ігри каталогу мають власний App ID, а однакову назву мають різні ігри). Українська назва зі Steam
+ *     діє нарівні з основною. Нечіткого пошуку немає.
  * EN: The wider check: the service catalogue that games.emp-ua.com publishes as `/check-catalog.json` (the format is in
  *     LOGIC.md). These are games that are not in the database but have at least one developer or publisher with a stance
  *     in the companies database, and games with an official Ukrainian localization none of whose companies has been
@@ -17,8 +18,8 @@
  *     The catalogue is validated before use just like the database index: an unknown format version or a malformed
  *     structure is an error; an entry with a malformed field is rejected; strings are rendered as text only.
  *     Matching covers only games that are not in the database: an exact App ID match; a normalised-title match only for
- *     lines without an App ID (every catalogue game has its own App ID, and different games share a title). There is no
- *     fuzzy matching.
+ *     lines without an App ID (every catalogue game has its own App ID, and different games share a title). The Ukrainian
+ *     title from Steam counts on a par with the main one. There is no fuzzy matching.
  */
 import type { LinksLevel } from './gameIndex.ts';
 import type { InputItem } from './input.ts';
@@ -70,6 +71,8 @@ export interface CatalogGame {
   appId: string;
   /** UA: Назва, як у Steam. / EN: The title as in Steam. */
   title: string;
+  /** UA: Українська назва зі Steam, коли вона є. / EN: The Ukrainian title from Steam, when there is one. */
+  titleUk?: string;
   /**
    * UA: Рівень зв'язків гри — найгірший серед її компаній; відсутній — жодної компанії не досліджено, а в каталозі гра є
    *     через офіційну українську локалізацію.
@@ -173,11 +176,13 @@ export function readCatalog(json: unknown): GameCatalog {
 
 function readGame(raw: Record<string, unknown>, companies: (CatalogCompany | undefined)[]): CatalogGame | undefined {
   if (typeof raw.id !== 'string' || !APP_ID.test(raw.id) || !isText(raw.t)) return undefined;
+  if (raw.n !== undefined && !isText(raw.n)) return undefined;
   if (raw.l !== undefined && (typeof raw.l !== 'string' || !LINKS_LEVELS.has(raw.l))) return undefined;
   const developers = readRole(raw.d, companies);
   const publishers = readRole(raw.p, companies);
   if (!developers || !publishers || developers.length + publishers.length === 0) return undefined;
   const game: CatalogGame = { appId: raw.id, title: raw.t, developers, publishers };
+  if (raw.n !== undefined) game.titleUk = raw.n;
   if (raw.l !== undefined) game.links = raw.l as LinksLevel;
   if (raw.o !== undefined) {
     const company = Number.isInteger(raw.o) && (raw.o as number) >= 0 ? companies[raw.o as number] : undefined;
@@ -246,11 +251,13 @@ export function createCatalogMatcher(catalog: GameCatalog): CatalogMatcher {
   catalog.games.forEach((game, i) => {
     order.set(game, i);
     byAppId.set(game.appId, game);
-    const key = normalizeTitle(game.title);
-    if (!key) return;
-    const list = byTitle.get(key);
-    if (!list) byTitle.set(key, [game]);
-    else list.push(game);
+    const keys = new Set([game.title, game.titleUk ?? ''].map(normalizeTitle));
+    for (const key of keys) {
+      if (!key) continue;
+      const list = byTitle.get(key);
+      if (!list) byTitle.set(key, [game]);
+      else list.push(game);
+    }
   });
 
   return {

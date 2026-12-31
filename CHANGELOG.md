@@ -3,6 +3,16 @@
 Формат базується на [Keep a Changelog](https://keepachangelog.com/uk/1.1.0/).
 Based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.6.0] - 2026-12-31
+
+### UA: Додано
+- Ширша перевірка: гра знаходиться й за українською назвою зі Steam; обидві назви показано в рядку, перша — мовою сторінки. У каталозі це необов'язкове поле `n`
+- `data/steam-ukrainian-games.json`: поле `name_ukrainian` — українська назва в Steam, її мають 413 із 11 102 ігор; решта полів без змін
+
+### EN: Added
+- Wider check: a game is also found by its Ukrainian title from Steam; the row shows both titles, the one in the page language first. In the catalogue this is the optional `n` field
+- `data/steam-ukrainian-games.json`: the `name_ukrainian` field — the Ukrainian title on Steam, which 413 of the 11,102 games have; the other fields are unchanged
+
 ## [1.5.1] - 2026-12-30
 
 ### UA: Змінено
